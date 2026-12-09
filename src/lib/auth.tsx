@@ -11,15 +11,17 @@ type AuthState = {
   memberships: Membership[]
   isAdmin: boolean
   signOut: () => Promise<void>
+  reload: () => void
 }
 
-const Ctx = createContext<AuthState>({ loading: true, session: null, memberships: [], isAdmin: false, signOut: async () => {} })
+const Ctx = createContext<AuthState>({ loading: true, session: null, memberships: [], isAdmin: false, signOut: async () => {}, reload: () => {} })
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [memberships, setMemberships] = useState<Membership[]>([])
   const [isAdmin, setIsAdmin] = useState(false)
+  const [tick, setTick] = useState(0)
 
   useEffect(() => {
     if (!supabase) { setLoading(false); return }
@@ -35,10 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setMemberships((data ?? []).map((m: any) => ({ cohort_id: m.cohort_id, role: m.role, cohort_name: m.cohorts?.name ?? '' })))
     })
     supabase.from('profiles').select('is_admin').eq('id', uid).single().then(({ data }) => setIsAdmin(Boolean(data?.is_admin)))
-  }, [session])
+  }, [session, tick])
 
   const signOut = async () => { await supabase?.auth.signOut() }
-  return <Ctx.Provider value={{ loading, session, memberships, isAdmin, signOut }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ loading, session, memberships, isAdmin, signOut, reload: () => setTick((t) => t + 1) }}>{children}</Ctx.Provider>
 }
 
 export const useAuth = () => useContext(Ctx)

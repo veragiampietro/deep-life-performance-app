@@ -26,7 +26,7 @@ npm run dev
 ### 1. Supabase project in Zurich
 1. In the Supabase dashboard, click **New project**. Name: `deep-life-performance`. Region: **Central Europe (Zurich)**. Save the database password somewhere safe.
 2. Open [`supabase/setup_all.sql`](supabase/setup_all.sql), click the **Copy raw file** button, then in Supabase open **SQL Editor > New query**, paste and click **Run**. (It combines the two migrations and the seed.)
-3. **Authentication > Sign In / Providers > Email**: keep Email enabled. Turn **off** "Allow new users to sign up" (the app is invite-only).
+3. **Authentication > Sign In / Providers**: keep Email enabled and turn **on** "Allow new users to sign up". The app stays invite-only through the hook in step 3.
 4. **Authentication > URL Configuration**: set Site URL to the app's address (after step 2 below), e.g. `https://deep-life-performance-app.pages.dev`.
 5. **Project Settings > API**: copy the **Project URL** and the **anon public** key. These two values are safe to share; they are not secrets.
 
@@ -36,16 +36,22 @@ npm run dev
 3. Under **Environment variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from step 1.5.
 4. Deploy. Every push to `main` redeploys automatically.
 
-### 3. Make Vera the admin
-Invite yourself under **Authentication > Users > Invite user**, then in the SQL Editor run:
+### 3. Make Vera the admin, then lock sign-up to invitations
+1. Sign in on the app with your own email (this creates your account).
+2. In the SQL Editor run:
 
 ```sql
 update public.profiles set is_admin = true where email = 'YOUR EMAIL';
 ```
 
+3. **Authentication > Hooks > Add hook > Before User Created**: type **Postgres**, schema `public`, function `hook_invite_only`. From now on only invited emails can create an account.
+4. Optional: **Authentication > Emails > Magic Link**: add `Your code: {{ .Token }}` to the message so people can type a 6-digit code instead of tapping the link (useful when the app is installed on a phone).
+
+Existing project upgrading from Phase 0: run only [`supabase/migrations/0003_invitations.sql`](supabase/migrations/0003_invitations.sql), then do steps 1.3 and 3.
+
 ## Roadmap
 
-- **Phase 0 (this):** skeleton, brand, sign-in, database and privacy rules.
-- **Phase 1 (MVP):** invites, dive line, daily breathing, missions (propose, vote, track), reflections, start assessment, facilitator overview and posts.
+- **Phase 0 (done):** skeleton, brand, sign-in, database and privacy rules.
+- **Phase 1 (MVP, built):** invites, dive line, daily breathing, missions (propose, vote, track), reflections, start assessment, facilitator overview and posts.
 - **Phase 2:** mid, final and follow-up assessments, observations, peer feedback, company view, report, reminders.
 - **Phase 3:** multiple cohorts and companies, 6-week and executive versions, certificate, data export and deletion.

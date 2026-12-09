@@ -5,17 +5,21 @@ import SignIn from './pages/SignIn'
 import Participant from './pages/Participant'
 import Facilitator from './pages/Facilitator'
 import Company from './pages/Company'
+import Admin from './pages/Admin'
 import Logo from './components/Logo'
 
 const ROLE_LABEL = { participant: 'Participant', facilitator: 'Facilitator', sponsor: 'Company' } as const
 
 export default function App() {
-  const { loading, session, memberships, signOut } = useAuth()
+  const { loading, session, memberships, isAdmin, signOut } = useAuth()
   const [active, setActive] = useState(0)
 
   if (!isConfigured) return <Notice title="Almost ready" body="The app is not connected to its database yet. Add the Supabase settings described in the README." />
   if (loading) return <Notice title="" body="Loading…" />
   if (!session) return <SignIn />
+  if (memberships.length === 0 && isAdmin) return (
+    <div className="mx-auto max-w-2xl px-5 py-8"><div className="mb-6 flex items-center justify-between"><Logo size={44} /><button onClick={signOut} className="min-h-11 text-sm text-concrete underline">Sign out</button></div><Admin /></div>
+  )
   if (memberships.length === 0) return <Notice title="No programme yet" body="You are signed in, but not part of a cohort yet. Vera will add you before your first session." action={<button onClick={signOut} className="underline">Sign out</button>} />
 
   const m = memberships[Math.min(active, memberships.length - 1)]
@@ -35,9 +39,9 @@ export default function App() {
           ))}
         </nav>
       )}
-      {m.role === 'participant' && <Participant cohortId={m.cohort_id} />}
-      {m.role === 'facilitator' && <Facilitator cohortName={m.cohort_name} />}
-      {m.role === 'sponsor' && <Company cohortName={m.cohort_name} />}
+      {m.role === 'participant' && <Participant key={m.cohort_id} cohortId={m.cohort_id} />}
+      {m.role === 'facilitator' && <Facilitator key={m.cohort_id} cohortId={m.cohort_id} />}
+      {m.role === 'sponsor' && <Company key={m.cohort_id} cohortId={m.cohort_id} />}
     </div>
   )
 }
