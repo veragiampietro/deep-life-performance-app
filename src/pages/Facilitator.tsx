@@ -8,8 +8,10 @@ import Programme from './facilitator/Programme'
 import FacMissions from './facilitator/FacMissions'
 import Updates from './facilitator/Updates'
 import Admin from './Admin'
+import Points from './facilitator/Points'
+import Feedback from './facilitator/Feedback'
 
-type Tab = 'overview' | 'people' | 'programme' | 'missions' | 'updates' | 'admin'
+type Tab = 'overview' | 'people' | 'programme' | 'missions' | 'updates' | 'points' | 'feedback' | 'admin'
 
 export default function Facilitator({ cohortId }: { cohortId: string }) {
   const { session, isAdmin } = useAuth()
@@ -28,7 +30,7 @@ export default function Facilitator({ cohortId }: { cohortId: string }) {
 
   if (!loaded) return <Empty>Loading…</Empty>
   if (!cohort) return <Empty>This cohort could not be loaded.</Empty>
-  const tabs: [Tab, string][] = [['overview', 'Overview'], ['people', 'People'], ['programme', 'Programme'], ['missions', 'Missions'], ['updates', 'Updates']]
+  const tabs: [Tab, string][] = [['overview', 'Overview'], ['people', 'People'], ['programme', 'Programme'], ['missions', 'Missions'], ['updates', 'Updates'], ['points', 'Points'], ['feedback', 'Feedback']]
   if (isAdmin) tabs.push(['admin', 'New cohort'])
   return (
     <section>
@@ -38,6 +40,8 @@ export default function Facilitator({ cohortId }: { cohortId: string }) {
       {tab === 'programme' && <Programme steps={steps} rows={rows} onChange={refresh} />}
       {tab === 'missions' && <FacMissions cohortId={cohortId} userId={userId} steps={steps} />}
       {tab === 'updates' && <Updates cohortId={cohortId} userId={userId} />}
+      {tab === 'points' && <Points cohortId={cohortId} userId={userId} />}
+      {tab === 'feedback' && <Feedback cohortId={cohortId} rows={rows} />}
       {tab === 'admin' && <Admin />}
     </section>
   )

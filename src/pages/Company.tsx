@@ -13,10 +13,12 @@ export default function Company({ cohortId }: { cohortId: string }) {
   const [act, setAct] = useState<Activity | null>(null)
   const [skills, setSkills] = useState<SkillRow[]>([])
   const [loaded, setLoaded] = useState(false)
+  const [sat, setSat] = useState<{ respondents: number; avg_overall: number | null; nps: number | null } | null>(null)
 
   useEffect(() => {
-    Promise.all([loadCohort(cohortId), db().rpc('company_activity', { c: cohortId }), db().rpc('company_summary', { c: cohortId })])
-      .then(([{ cohort }, a, s]) => {
+    Promise.all([loadCohort(cohortId), db().rpc('company_activity', { c: cohortId }), db().rpc('company_summary', { c: cohortId }), db().rpc('satisfaction_summary', { c: cohortId })])
+      .then(([{ cohort }, a, s, f]) => {
+        setSat(((f.data ?? []) as typeof sat[])[0] ?? null)
         setCohort(cohort); setAct(((a.data ?? []) as Activity[])[0] ?? null)
         setSkills(((s.data ?? []) as SkillRow[]).filter((r) => r.skill)); setLoaded(true)
       })
@@ -47,6 +49,15 @@ export default function Company({ cohortId }: { cohortId: string }) {
               <tr key={s} className="border-t border-line"><td className="py-2">{s}</td>{kinds.map((k) => <td key={k} className="text-right tabular-nums">{skills.find((r) => r.skill === s && r.assessment_kind === k)?.avg_score ?? '–'}</td>)}</tr>
             ))}</tbody>
           </table>
+        )}
+      </Card>
+      <Card title="Satisfaction">
+        {!sat || sat.avg_overall === null ? <Muted>Results appear once at least 5 participants have answered the questionnaire, 7 days after the programme ends.</Muted> : (
+          <div className="grid grid-cols-3 gap-3">
+            <Stat label="Answers" value={String(sat.respondents)} />
+            <Stat label="Satisfaction" value={`${sat.avg_overall}/10`} />
+            <Stat label="Net Promoter Score" value={String(sat.nps)} />
+          </div>
         )}
       </Card>
     </div>

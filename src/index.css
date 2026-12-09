@@ -22,3 +22,11 @@ body {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 :focus-visible { outline: 2px solid var(--color-signal-pink); outline-offset: 2px; }
+
+/* Certificate: print only the certificate, landscape, as a PDF. */
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body * { visibility: hidden; }
+  #certificate, #certificate * { visibility: visible; }
+  #certificate { position: fixed; inset: 0; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

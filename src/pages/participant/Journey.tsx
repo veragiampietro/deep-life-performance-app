@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { db, parseDate, type CohortStep } from '../../lib/db'
 import { GRADUATION_STEPS } from '../../lib/programme'
-import { FIRST_INSTINCT, REFLECTION_STATEMENTS } from '../../lib/questions'
+import { STEP_QUESTIONS } from '../../lib/questions'
 import { Button, Card, Muted, TextArea } from '../../components/ui'
 import Dialog from '../../components/Dialog'
 
@@ -48,17 +48,18 @@ export default function Journey({ userId, steps, done, onChange }: { userId: str
 }
 
 function ReflectDialog({ step, userId, existing, isDone, onClose, onSaved }: { step: CohortStep; userId: string; existing?: Refl; isDone: boolean; onClose: () => void; onSaved: () => void }) {
-  const a = (existing?.answers ?? {}) as { likert?: number[]; instinct?: number; next?: string }
-  const [likert, setLikert] = useState<(number | undefined)[]>(a.likert ?? [])
-  const [instinct, setInstinct] = useState<number | undefined>(a.instinct)
-  const [next, setNext] = useState(a.next ?? '')
+  const Q = STEP_QUESTIONS[step.template_steps.position] ?? STEP_QUESTIONS[1]
+  const a = (existing?.answers ?? {}) as { rate?: number; pick?: number; open?: string }
+  const [rate, setRate] = useState<number | undefined>(a.rate)
+  const [pick, setPick] = useState<number | undefined>(a.pick)
+  const [open, setOpen] = useState(a.open ?? '')
   const [share, setShare] = useState(existing?.shared_with_facilitator ?? false)
   const [err, setErr] = useState('')
-  const complete = REFLECTION_STATEMENTS.every((_, i) => likert[i]) && instinct !== undefined
 
   async function save() {
-    if (!complete) { setErr('Answer the five statements and your first instinct.'); return }
-    const { error } = await db().from('reflections').upsert({ user_id: userId, cohort_step_id: step.id, answers: { likert, instinct, next }, shared_with_facilitator: share }, { onConflict: 'user_id,cohort_step_id' })
+    if (!rate || pick === undefined) { setErr('Answer the first two questions.'); return }
+    const answers = { rate, pick, pick_text: Q.pick.options[pick], open: open.trim(), questions: Q }
+    const { error } = await db().from('reflections').upsert({ user_id: userId, cohort_step_id: step.id, answers, shared_with_facilitator: share }, { onConflict: 'user_id,cohort_step_id' })
     if (error) { setErr('Could not save. Check your connection.'); return }
     if (!isDone) await db().from('step_progress').upsert({ user_id: userId, cohort_step_id: step.id }, { onConflict: 'user_id,cohort_step_id', ignoreDuplicates: true })
     onSaved()
@@ -66,30 +67,27 @@ function ReflectDialog({ step, userId, existing, isDone, onClose, onSaved }: { s
   return (
     <Dialog open onClose={onClose}>
       <p className="text-sm text-concrete">Week {step.template_steps.week} · {step.template_steps.title}</p>
-      <h2 className="mb-1 text-xl font-semibold">The turning point</h2>
-      <Muted>About 90 seconds. Think of what just happened.</Muted>
-      {REFLECTION_STATEMENTS.map((q, i) => (
-        <fieldset key={i} className="mt-4">
-          <legend className="mb-2">{i + 1}. {q}</legend>
-          <div className="grid grid-cols-5 gap-1">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button key={n} type="button" aria-pressed={likert[i] === n} aria-label={`${n} of 5`}
-                onClick={() => setLikert((l) => { const c = [...l]; c[i] = n; return c })}
-                className={`min-h-11 rounded-lg ${likert[i] === n ? 'bg-deep-pink' : 'border border-line'}`}>{n}</button>
-            ))}
-          </div>
-          <div className="mt-1 flex justify-between text-xs text-concrete"><span>Disagree</span><span>Agree</span></div>
-        </fieldset>
-      ))}
+      <h2 className="mb-1 text-xl font-semibold">Look back</h2>
+      <Muted>About a minute. There are no right answers, only honest ones.</Muted>
       <fieldset className="mt-5">
-        <legend className="mb-2 font-semibold">What was your first instinct when the situation changed?</legend>
-        {FIRST_INSTINCT.map((t, i) => (
-          <button key={i} type="button" onClick={() => setInstinct(i)} aria-pressed={instinct === i}
-            className={`mb-1 block min-h-11 w-full rounded-lg px-3 text-left ${instinct === i ? 'border border-deep-pink' : 'border border-line'}`}>{t}</button>
+        <legend className="mb-2">{Q.rate}</legend>
+        <div className="grid grid-cols-5 gap-1">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" aria-pressed={rate === n} aria-label={`${n} of 5`} onClick={() => setRate(n)}
+              className={`min-h-11 rounded-lg ${rate === n ? 'bg-deep-pink' : 'border border-line'}`}>{n}</button>
+          ))}
+        </div>
+        <div className="mt-1 flex justify-between text-xs text-concrete"><span>Not at all</span><span>Completely</span></div>
+      </fieldset>
+      <fieldset className="mt-5">
+        <legend className="mb-2">{Q.pick.q}</legend>
+        {Q.pick.options.map((t, i) => (
+          <button key={i} type="button" onClick={() => setPick(i)} aria-pressed={pick === i}
+            className={`mb-1 block min-h-11 w-full rounded-lg px-3 text-left ${pick === i ? 'border border-deep-pink' : 'border border-line'}`}>{t}</button>
         ))}
       </fieldset>
-      <label className="mt-5 block font-semibold" htmlFor="nxt">What would you do differently next time?</label>
-      <TextArea id="nxt" value={next} onChange={(e) => setNext(e.target.value)} maxLength={1000} />
+      <label className="mt-5 block" htmlFor="open">{Q.open}</label>
+      <TextArea id="open" value={open} onChange={(e) => setOpen(e.target.value)} maxLength={1000} />
       <label className="mt-3 flex min-h-11 items-center gap-3"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} className="h-5 w-5 accent-[#DE3F8C]" />Share this reflection with Vera</label>
       {err && <p role="alert" className="mt-2 text-sm text-signal-pink">{err}</p>}
       <div className="mt-4 flex justify-end gap-2"><Button variant="quiet" onClick={onClose}>Later</Button><Button onClick={save}>{isDone ? 'Save' : 'Save and mark done'}</Button></div>

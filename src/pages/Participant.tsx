@@ -43,11 +43,11 @@ export default function Participant({ cohortId }: { cohortId: string }) {
   return (
     <section>
       <Tabs tabs={TABS} value={tab} onChange={change} />
-      {tab === 'home' && <Home cohort={cohort} week={weekOf(cohort.start_date)} steps={steps} done={done} breathedToday={breathedToday} latest={latest} go={change} />}
+      {tab === 'home' && <Home userId={userId} cohort={cohort} week={weekOf(cohort.start_date)} steps={steps} done={done} breathedToday={breathedToday} latest={latest} go={change} />}
       {tab === 'journey' && <Journey userId={userId} steps={steps} done={done} onChange={refresh} />}
       {tab === 'missions' && <Missions userId={userId} cohortId={cohortId} steps={steps} />}
       {tab === 'breathe' && <Breathe userId={userId} onLogged={refresh} />}
-      {tab === 'me' && <Me userId={userId} cohortId={cohortId} startDate={cohort.start_date} />}
+      {tab === 'me' && <Me userId={userId} cohort={cohort} steps={steps} done={done} />}
     </section>
   )
 }

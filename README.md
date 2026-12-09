@@ -47,7 +47,7 @@ update public.profiles set is_admin = true where email = 'YOUR EMAIL';
 3. **Authentication > Hooks > Add hook > Before User Created**: type **Postgres**, schema `public`, function `hook_invite_only`. From now on only invited emails can create an account.
 4. Optional: **Authentication > Emails > Magic Link**: add `Your code: {{ .Token }}` to the message so people can type a 6-digit code instead of tapping the link (useful when the app is installed on a phone).
 
-Existing project upgrading from Phase 0: run only [`supabase/migrations/0003_invitations.sql`](supabase/migrations/0003_invitations.sql), then do steps 1.3 and 3.
+Existing project upgrading from Phase 0: run `supabase/migrations/0003_invitations.sql` and then `0004_engagement.sql`, then do steps 1.3 and 3.
 
 ## Roadmap
 

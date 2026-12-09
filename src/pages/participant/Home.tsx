@@ -1,11 +1,14 @@
 import { localDate, parseDate, type Cohort, type CohortStep, type Post } from '../../lib/db'
 import { GRADUATION_STEPS } from '../../lib/programme'
 import { Button, Card, Muted } from '../../components/ui'
+import { ReactionBar, useReactions } from '../../components/Reactions'
+import Ranking from '../../components/Ranking'
+import Feed from './Feed'
 
 const fmt = (s: string) => parseDate(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
-export default function Home({ cohort, week, steps, done, breathedToday, latest, go }: {
-  cohort: Cohort; week: number; steps: CohortStep[]; done: Set<string>; breathedToday: boolean; latest: Post | null
+export default function Home({ userId, cohort, week, steps, done, breathedToday, latest, go }: {
+  userId: string; cohort: Cohort; week: number; steps: CohortStep[]; done: Set<string>; breathedToday: boolean; latest: Post | null
   go: (tab: 'journey' | 'missions' | 'breathe') => void
 }) {
   const count = steps.filter((s) => done.has(s.id)).length
@@ -14,6 +17,7 @@ export default function Home({ cohort, week, steps, done, breathedToday, latest,
   const next = steps.find((s) => !done.has(s.id))
   const overdue = steps.filter((s) => s.due_date && s.due_date < today && !done.has(s.id)).length
   const r = 52, c = 2 * Math.PI * r
+  const { list, reload } = useReactions(latest ? [latest.id] : [])
 
   return (
     <div className="flex flex-col gap-5">
@@ -61,8 +65,12 @@ export default function Home({ cohort, week, steps, done, breathedToday, latest,
         <Card title="From Vera">
           <p className="whitespace-pre-line">{latest.body}</p>
           <Muted>{new Date(latest.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</Muted>
+          <ReactionBar postId={latest.id} userId={userId} all={list} onChange={reload} />
         </Card>
       )}
+
+      <Ranking cohortId={cohort.id} userId={userId} />
+      <Feed userId={userId} cohortId={cohort.id} />
     </div>
   )
 }
