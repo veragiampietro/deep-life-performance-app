@@ -1,0 +1,392 @@
+-- Deep Life Performance: complete database setup. Paste all of this into Supabase SQL Editor and click Run once.
+
+-- Deep Life Performance: initial schema
+-- Privacy is enforced here, with row-level security on every table.
+-- Participants see their own data; facilitators see their cohorts;
+-- company sponsors never read tables directly, only group summaries (min. 5 people).
+
+create extension if not exists pgcrypto;
+
+create type public.member_role as enum ('participant', 'facilitator', 'sponsor');
+create type public.step_kind as enum ('in_person', 'check_in', 'mission');
+create type public.mission_status as enum ('proposed', 'chosen', 'archived');
+create type public.assessment_kind as enum ('start', 'mid', 'final', 'follow_up');
+create type public.post_kind as enum ('update', 'feed');
+
+-- People and groups ---------------------------------------------------------
+create table public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  full_name text,
+  email text,
+  is_admin boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+create table public.companies (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  created_at timestamptz not null default now()
+);
+
+create table public.templates (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name text not null,
+  weeks int not null,
+  graduation_steps int not null
+);
+
+create table public.template_steps (
+  id uuid primary key default gen_random_uuid(),
+  template_id uuid not null references public.templates (id) on delete cascade,
+  position int not null,
+  week int not null,
+  kind public.step_kind not null,
+  title text not null,
+  detail text,
+  unique (template_id, position)
+);
+
+create table public.cohorts (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid references public.companies (id) on delete set null,
+  template_id uuid not null references public.templates (id),
+  name text not null,
+  start_date date not null,
+  status text not null default 'planned' check (status in ('planned', 'running', 'finished')),
+  created_at timestamptz not null default now()
+);
+
+create table public.memberships (
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  role public.member_role not null,
+  created_at timestamptz not null default now(),
+  primary key (cohort_id, user_id, role)
+);
+
+-- Programme -----------------------------------------------------------------
+create table public.cohort_steps (
+  id uuid primary key default gen_random_uuid(),
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  template_step_id uuid not null references public.template_steps (id),
+  due_date date,
+  unlocked boolean not null default false,
+  unique (cohort_id, template_step_id)
+);
+
+create table public.step_progress (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  cohort_step_id uuid not null references public.cohort_steps (id) on delete cascade,
+  completed_at timestamptz not null default now(),
+  primary key (user_id, cohort_step_id)
+);
+
+-- Missions ------------------------------------------------------------------
+create table public.missions (
+  id uuid primary key default gen_random_uuid(),
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  round int not null,
+  text text not null check (char_length(text) between 3 and 280),
+  proposed_by uuid references public.profiles (id) on delete set null,
+  status public.mission_status not null default 'proposed',
+  created_at timestamptz not null default now()
+);
+
+create table public.votes (
+  mission_id uuid not null references public.missions (id) on delete cascade,
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  round int not null,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, cohort_id, round)
+);
+
+create table public.mission_days (
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  mission_id uuid not null references public.missions (id) on delete cascade,
+  day date not null,
+  primary key (user_id, mission_id, day)
+);
+
+-- Growth --------------------------------------------------------------------
+create table public.breathing_sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  done_on date not null default current_date,
+  exercise text not null,
+  minutes numeric(5,1) not null check (minutes > 0)
+);
+
+create table public.reflections (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  cohort_step_id uuid not null references public.cohort_steps (id) on delete cascade,
+  answers jsonb not null default '{}'::jsonb,
+  shared_with_facilitator boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (user_id, cohort_step_id)
+);
+
+create table public.assessments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  kind public.assessment_kind not null,
+  scores jsonb not null default '{}'::jsonb,   -- { "Self-regulation": 1-10, ... six skills }
+  answers jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  unique (user_id, cohort_id, kind)
+);
+
+create table public.observations (
+  id uuid primary key default gen_random_uuid(),
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  subject_id uuid not null references public.profiles (id) on delete cascade,
+  facilitator_id uuid not null references public.profiles (id) on delete cascade,
+  skill text not null,
+  note text,
+  created_at timestamptz not null default now()
+);
+
+create table public.peer_feedback (
+  id uuid primary key default gen_random_uuid(),
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  from_id uuid not null references public.profiles (id) on delete cascade,
+  to_id uuid not null references public.profiles (id) on delete cascade,
+  skill text not null,
+  score int not null check (score between 1 and 10),
+  created_at timestamptz not null default now(),
+  check (from_id <> to_id)
+);
+
+create table public.posts (
+  id uuid primary key default gen_random_uuid(),
+  cohort_id uuid not null references public.cohorts (id) on delete cascade,
+  author_id uuid references public.profiles (id) on delete set null,
+  kind public.post_kind not null default 'feed',
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+
+-- Helpers (security definer, so policies don't recurse) ----------------------
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select is_admin from profiles where id = auth.uid()), false)
+$$;
+
+create or replace function public.has_role(c uuid, r public.member_role) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from memberships where cohort_id = c and user_id = auth.uid() and role = r)
+$$;
+
+create or replace function public.is_member(c uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from memberships where cohort_id = c and user_id = auth.uid() and role in ('participant', 'facilitator'))
+$$;
+
+create or replace function public.is_facilitator(c uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin() or public.has_role(c, 'facilitator')
+$$;
+
+create or replace function public.facilitates_user(u uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.is_admin() or exists (
+    select 1 from memberships f join memberships p on p.cohort_id = f.cohort_id
+    where f.user_id = auth.uid() and f.role = 'facilitator' and p.user_id = u)
+$$;
+
+create or replace function public.step_cohort(s uuid) returns uuid
+language sql stable security definer set search_path = public as $$
+  select cohort_id from cohort_steps where id = s
+$$;
+
+-- New sign-ups get a profile ----------------------------------------------
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into profiles (id, email, full_name) values (new.id, new.email, new.raw_user_meta_data ->> 'full_name')
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Row-level security ----------------------------------------------------------
+alter table public.profiles enable row level security;
+alter table public.companies enable row level security;
+alter table public.templates enable row level security;
+alter table public.template_steps enable row level security;
+alter table public.cohorts enable row level security;
+alter table public.memberships enable row level security;
+alter table public.cohort_steps enable row level security;
+alter table public.step_progress enable row level security;
+alter table public.missions enable row level security;
+alter table public.votes enable row level security;
+alter table public.mission_days enable row level security;
+alter table public.breathing_sessions enable row level security;
+alter table public.reflections enable row level security;
+alter table public.assessments enable row level security;
+alter table public.observations enable row level security;
+alter table public.peer_feedback enable row level security;
+alter table public.posts enable row level security;
+
+-- profiles: yourself, people in your cohorts (names only matter), admin
+create policy profiles_read on public.profiles for select using (
+  id = auth.uid() or public.is_admin() or exists (
+    select 1 from memberships a join memberships b on a.cohort_id = b.cohort_id
+    where a.user_id = auth.uid() and b.user_id = profiles.id and a.role in ('participant','facilitator')));
+create policy profiles_update_self on public.profiles for update using (id = auth.uid())
+  with check (id = auth.uid() and is_admin = public.is_admin());
+create policy profiles_admin on public.profiles for all using (public.is_admin()) with check (public.is_admin());
+
+-- reference data
+create policy templates_read on public.templates for select using (auth.uid() is not null);
+create policy template_steps_read on public.template_steps for select using (auth.uid() is not null);
+create policy templates_admin on public.templates for all using (public.is_admin()) with check (public.is_admin());
+create policy template_steps_admin on public.template_steps for all using (public.is_admin()) with check (public.is_admin());
+create policy companies_admin on public.companies for all using (public.is_admin()) with check (public.is_admin());
+create policy companies_read on public.companies for select using (
+  exists (select 1 from cohorts c join memberships m on m.cohort_id = c.id where c.company_id = companies.id and m.user_id = auth.uid()));
+
+-- cohorts and memberships
+create policy cohorts_read on public.cohorts for select using (
+  public.is_admin() or exists (select 1 from memberships m where m.cohort_id = cohorts.id and m.user_id = auth.uid()));
+create policy cohorts_admin on public.cohorts for all using (public.is_admin()) with check (public.is_admin());
+create policy memberships_read on public.memberships for select using (
+  user_id = auth.uid() or public.is_facilitator(cohort_id) or (public.is_member(cohort_id) and role <> 'sponsor'));
+create policy memberships_manage on public.memberships for all using (public.is_facilitator(cohort_id)) with check (public.is_facilitator(cohort_id));
+
+-- cohort steps
+create policy cohort_steps_read on public.cohort_steps for select using (public.is_member(cohort_id) or public.is_facilitator(cohort_id));
+create policy cohort_steps_manage on public.cohort_steps for all using (public.is_facilitator(cohort_id)) with check (public.is_facilitator(cohort_id));
+
+-- step progress: own rows; facilitators read and mark (e.g. in-person attendance)
+create policy progress_own on public.step_progress for all using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.is_member(public.step_cohort(cohort_step_id)));
+create policy progress_facilitator on public.step_progress for all using (public.is_facilitator(public.step_cohort(cohort_step_id)))
+  with check (public.is_facilitator(public.step_cohort(cohort_step_id)));
+
+-- missions: cohort members read and propose; facilitators choose
+create policy missions_read on public.missions for select using (public.is_member(cohort_id) or public.is_facilitator(cohort_id));
+create policy missions_propose on public.missions for insert with check (
+  public.has_role(cohort_id, 'participant') and proposed_by = auth.uid() and status = 'proposed');
+create policy missions_manage on public.missions for all using (public.is_facilitator(cohort_id)) with check (public.is_facilitator(cohort_id));
+
+-- votes: you see your own vote; totals via mission_vote_totals(); facilitators see all
+create policy votes_own on public.votes for all using (user_id = auth.uid())
+  with check (user_id = auth.uid() and public.has_role(cohort_id, 'participant'));
+create policy votes_facilitator on public.votes for select using (public.is_facilitator(cohort_id));
+
+-- personal tracking: own rows, facilitator can read
+create policy mission_days_own on public.mission_days for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy mission_days_fac on public.mission_days for select using (public.facilitates_user(user_id));
+create policy breathing_own on public.breathing_sessions for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy breathing_fac on public.breathing_sessions for select using (public.facilitates_user(user_id));
+create policy assessments_own on public.assessments for all using (user_id = auth.uid()) with check (user_id = auth.uid() and public.is_member(cohort_id));
+create policy assessments_fac on public.assessments for select using (public.is_facilitator(cohort_id));
+
+-- reflections: private unless the participant shares them
+create policy reflections_own on public.reflections for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy reflections_shared on public.reflections for select using (
+  shared_with_facilitator and public.is_facilitator(public.step_cohort(cohort_step_id)));
+
+-- observations: facilitators only
+create policy observations_fac on public.observations for all using (public.is_facilitator(cohort_id)) with check (public.is_facilitator(cohort_id));
+
+-- peer feedback: write your own; nobody reads raw rows except admin (scores come out combined)
+create policy peer_write on public.peer_feedback for insert with check (
+  from_id = auth.uid() and public.has_role(cohort_id, 'participant'));
+create policy peer_admin on public.peer_feedback for select using (public.is_admin());
+
+-- posts: members read; members write feed posts; facilitators write updates
+create policy posts_read on public.posts for select using (public.is_member(cohort_id) or public.is_facilitator(cohort_id));
+create policy posts_write on public.posts for insert with check (
+  author_id = auth.uid() and ((kind = 'feed' and public.is_member(cohort_id)) or public.is_facilitator(cohort_id)));
+create policy posts_delete on public.posts for delete using (author_id = auth.uid() or public.is_facilitator(cohort_id));
+
+-- Group summaries ---------------------------------------------------------------
+-- Vote totals per mission for one round, for cohort members.
+create or replace function public.mission_vote_totals(c uuid, r int)
+returns table (mission_id uuid, votes bigint)
+language sql stable security definer set search_path = public as $$
+  select m.id, count(v.user_id)
+  from missions m left join votes v on v.mission_id = m.id
+  where m.cohort_id = c and m.round = r and (public.is_member(c) or public.is_facilitator(c))
+  group by m.id
+$$;
+
+-- Company view: group figures only, hidden when fewer than 5 people contributed.
+create or replace function public.company_summary(c uuid)
+returns table (participants int, avg_steps_completed numeric, assessment_kind public.assessment_kind, respondents int, skill text, avg_score numeric)
+language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
+declare n int;
+begin
+  if not (public.has_role(c, 'sponsor') or public.is_facilitator(c)) then
+    raise exception 'not allowed';
+  end if;
+  select count(*) into n from memberships where cohort_id = c and role = 'participant';
+  if n < 5 then
+    return query select n, null::numeric, null::public.assessment_kind, null::int, null::text, null::numeric;
+    return;
+  end if;
+  return query
+    with steps as (
+      select m.user_id, count(sp.cohort_step_id) as done
+      from memberships m
+      left join step_progress sp on sp.user_id = m.user_id and public.step_cohort(sp.cohort_step_id) = c
+      where m.cohort_id = c and m.role = 'participant' group by m.user_id),
+    scores as (
+      select a.kind, a.user_id, s.key as skill, (s.value)::numeric as score
+      from assessments a, jsonb_each_text(a.scores) s where a.cohort_id = c),
+    agg as (
+      select kind, skill, count(distinct user_id)::int as k, round(avg(score), 1) as av from scores group by kind, skill)
+    select n, (select round(avg(done), 1) from steps), agg.kind, agg.k, agg.skill, agg.av
+    from agg where agg.k >= 5;
+end $$;
+
+grant execute on function public.mission_vote_totals(uuid, int) to authenticated;
+grant execute on function public.company_summary(uuid) to authenticated;
+
+-- When a cohort is created, copy the template's steps into it.
+create or replace function public.create_cohort_steps() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into cohort_steps (cohort_id, template_step_id, due_date)
+  select new.id, ts.id, new.start_date + ((ts.week - 1) * 7)
+  from template_steps ts where ts.template_id = new.template_id;
+  return new;
+end $$;
+
+drop trigger if exists on_cohort_created on public.cohorts;
+create trigger on_cohort_created after insert on public.cohorts
+  for each row execute function public.create_cohort_steps();
+
+-- The Limit Is You: 12 weeks, 15 steps, graduation at 12.
+insert into public.templates (slug, name, weeks, graduation_steps)
+values ('the-limit-is-you', 'The Limit Is You', 12, 12)
+on conflict (slug) do nothing;
+
+with t as (select id from public.templates where slug = 'the-limit-is-you')
+insert into public.template_steps (template_id, position, week, kind, title, detail)
+select t.id, s.position, s.week, s.kind::public.step_kind, s.title, s.detail from t, (values
+  (1, 1, 'in_person', 'Beyond Control', 'Breath, calm, accepting discomfort'),
+  (2, 2, 'check_in', 'Remote check-in', '45 minutes online'),
+  (3, 3, 'mission', 'Mission 1', 'Set by Vera'),
+  (4, 4, 'in_person', 'Stronger Together', 'Trust and breath holds in pairs'),
+  (5, 5, 'mission', 'Mission 2', 'Voted by the group'),
+  (6, 5, 'check_in', 'Remote check-in', '45 minutes online'),
+  (7, 6, 'mission', 'Mission 3', 'Mid-point assessment'),
+  (8, 7, 'in_person', 'The Mind Game', 'Freediving in a pool, small groups'),
+  (9, 8, 'mission', 'Mission 4', 'Voted by the group'),
+  (10, 8, 'check_in', 'Remote check-in', '45 minutes online'),
+  (11, 9, 'mission', 'Mission 5', 'Voted by the group'),
+  (12, 10, 'in_person', 'Beyond the Comfort Zone', 'Climbing'),
+  (13, 11, 'mission', 'Mission 6', 'Your personal mission'),
+  (14, 11, 'check_in', 'Remote check-in', '45 minutes online'),
+  (15, 12, 'in_person', 'Leadership in Uncertainty', 'Off-site finale and graduation')
+) as s(position, week, kind, title, detail)
+on conflict (template_id, position) do nothing;

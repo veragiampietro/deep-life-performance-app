@@ -25,8 +25,7 @@ npm run dev
 
 ### 1. Supabase project in Zurich
 1. In the Supabase dashboard, click **New project**. Name: `deep-life-performance`. Region: **Central Europe (Zurich)**. Save the database password somewhere safe.
-2. Open **SQL Editor**, paste and run, in this order:
-   `supabase/migrations/0001_init.sql`, `supabase/migrations/0002_cohort_steps.sql`, `supabase/seed.sql`.
+2. Open [`supabase/setup_all.sql`](supabase/setup_all.sql), click the **Copy raw file** button, then in Supabase open **SQL Editor > New query**, paste and click **Run**. (It combines the two migrations and the seed.)
 3. **Authentication > Sign In / Providers > Email**: keep Email enabled. Turn **off** "Allow new users to sign up" (the app is invite-only).
 4. **Authentication > URL Configuration**: set Site URL to the app's address (after step 2 below), e.g. `https://deep-life-performance-app.pages.dev`.
 5. **Project Settings > API**: copy the **Project URL** and the **anon public** key. These two values are safe to share; they are not secrets.
