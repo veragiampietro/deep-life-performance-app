@@ -10,7 +10,7 @@ export default function Certificate({ name, cohort, steps, date }: { name: strin
       <p className="text-lg font-semibold">The Limit Is You</p>
       <p className="text-sm text-concrete">12-week Pressure Intelligence programme · {steps} of 15 steps · {cohort}</p>
       <div className="mt-2 h-px w-24 bg-deep-pink" />
-      <p className="text-sm">Vera Giampietro · Deep Life Performance</p>
+      <p className="text-sm">Vera Giampietro · DeepLife Performance</p>
       <p className="text-xs text-concrete">{date}</p>
     </div>
   )

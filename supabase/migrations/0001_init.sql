@@ -1,4 +1,4 @@
--- Deep Life Performance: initial schema
+-- DeepLife Performance: initial schema
 -- Privacy is enforced here, with row-level security on every table.
 -- Participants see their own data; facilitators see their cohorts;
 -- company sponsors never read tables directly, only group summaries (min. 5 people).

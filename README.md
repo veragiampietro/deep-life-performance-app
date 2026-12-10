@@ -1,4 +1,4 @@
-# Deep Life Performance
+# DeepLife Performance
 
 The participant app for **The Limit Is You**, Vera Giampietro's 12-week leadership programme.
 An installable web app (PWA) with three views: participant, facilitator and company sponsor.

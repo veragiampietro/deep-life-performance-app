@@ -11,7 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Deep Life Performance',
+        name: 'DeepLife Performance',
         short_name: 'Deep Life',
         description: 'Your guide through The Limit Is You programme.',
         theme_color: '#0A0A0C',

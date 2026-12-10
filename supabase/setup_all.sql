@@ -1,7 +1,7 @@
--- Deep Life Performance: complete database setup for a NEW project. Paste all of this into Supabase SQL Editor and click Run once.
+-- DeepLife Performance: complete database setup for a NEW project. Paste all of this into Supabase SQL Editor and click Run once.
 -- (An existing project only needs the migrations it has not run yet, from supabase/migrations/.)
 
--- Deep Life Performance: initial schema
+-- DeepLife Performance: initial schema
 -- Privacy is enforced here, with row-level security on every table.
 -- Participants see their own data; facilitators see their cohorts;
 -- company sponsors never read tables directly, only group summaries (min. 5 people).
