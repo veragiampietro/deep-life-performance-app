@@ -27,6 +27,7 @@ export default defineConfig({
       workbox: {
         // Never cache calls to the database: only the app's own files.
         navigateFallback: '/index.html',
+        importScripts: ['/push-sw.js'],
         runtimeCaching: [],
       },
     }),

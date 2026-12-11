@@ -28,7 +28,7 @@ export default function Points({ cohortId, userId }: { cohortId: string; userId:
   return (
     <div className="flex flex-col gap-5">
       <Card title="Ranking">
-        <Muted>Breathing day 1 point, mission day 2, step done 5, reflection 3, plus your secret adjustments. Participants see first names and totals only; people who opted out are hidden from others.</Muted>
+        <Muted>30 per breathing practice of 3+ minutes (max 3 a day), 20 per mission day, 50 per step, 30 per reflection, plus your secret adjustments. Participants see ranking names and totals only; people who opted out are hidden from others.</Muted>
         {rows.length === 0 ? <Empty>No participants yet.</Empty> : (
           <ol className="mt-3 flex flex-col divide-y divide-line">{rows.map((r, i) => (
             <li key={r.user_id} className="flex min-h-12 items-center gap-3 py-2"><span className="w-6 text-right text-muted">{i + 1}</span><span className="flex-1">{r.name}</span><span className="text-sm text-muted">{r.breathing_days_7}/7 days</span><span className="w-16 text-right tabular-nums">{r.points} pts</span></li>
@@ -43,7 +43,7 @@ export default function Points({ cohortId, userId }: { cohortId: string; userId:
             {rows.map((r) => <option key={r.user_id} value={r.user_id}>{r.name}</option>)}
           </select>
           <div className="flex gap-2">
-            <Input type="number" value={pts} onChange={(e) => setPts(e.target.value)} placeholder="+10 or -5" aria-label="Points" className="w-32" />
+            <Input type="number" value={pts} onChange={(e) => setPts(e.target.value)} placeholder="+100 or -50" aria-label="Points" className="w-32" />
             <Input value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Your private note" aria-label="Reason" maxLength={200} />
           </div>
           <div className="flex justify-end"><Button onClick={add} disabled={!who || !parseInt(pts, 10)}>Add</Button></div>

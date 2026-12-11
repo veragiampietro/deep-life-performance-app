@@ -15,7 +15,7 @@ const TABS: [Tab, string][] = [['home', 'Home'], ['journey', 'Journey'], ['missi
 export default function Participant({ cohortId }: { cohortId: string }) {
   const { session } = useAuth()
   const userId = session!.user.id
-  const [tab, setTab] = useState<Tab>('home')
+  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.search).get('tab') as Tab) || 'home')
   const [cohort, setCohort] = useState<Cohort | null>(null)
   const [steps, setSteps] = useState<CohortStep[]>([])
   const [done, setDone] = useState<Set<string>>(new Set())
@@ -52,7 +52,7 @@ export default function Participant({ cohortId }: { cohortId: string }) {
       {tab === 'journey' && <Journey userId={userId} selfGuided={self} steps={steps} done={done} onChange={refresh} />}
       {tab === 'missions' && self && <SelfWeek userId={userId} email={session!.user.email ?? ''} cohort={cohort} steps={steps} paid={paid} onPaid={refresh} />}
       {tab === 'missions' && !self && <Missions userId={userId} cohortId={cohortId} steps={steps} />}
-      {tab === 'breathe' && <Breathe userId={userId} onLogged={refresh} />}
+      {tab === 'breathe' && <Breathe userId={userId} week={weekOf(cohort.start_date)} onLogged={refresh} />}
       {tab === 'me' && <Me userId={userId} cohort={cohort} steps={steps} done={done} />}
     </section>
   )

@@ -7,6 +7,8 @@ import Facilitator from './pages/Facilitator'
 import Company from './pages/Company'
 import Admin from './pages/Admin'
 import Welcome from './pages/Welcome'
+import AvatarFace from './components/AvatarFace'
+import { usePrefs } from './lib/usePrefs'
 import Logo from './components/Logo'
 
 const ROLE_LABEL = { participant: 'Participant', facilitator: 'Facilitator', sponsor: 'Company' } as const
@@ -14,6 +16,7 @@ const ROLE_LABEL = { participant: 'Participant', facilitator: 'Facilitator', spo
 export default function App() {
   const { loading, session, memberships, isAdmin, signOut } = useAuth()
   const [active, setActive] = useState(0)
+  const { prefs } = usePrefs()
 
   if (!isConfigured) return <Notice title="Almost ready" body="The app is not connected to its database yet. Add the Supabase settings described in the README." />
   if (loading) return <Notice title="" body="Loading…" />
@@ -30,7 +33,7 @@ export default function App() {
     <div className="mx-auto max-w-2xl px-5 pb-16">
       <header className="flex items-center justify-between py-5">
         <div className="flex items-center gap-3"><Logo size={44} /><span className="text-sm text-muted">{m.cohort_name}</span></div>
-        <button onClick={signOut} className="min-h-11 text-sm text-muted underline">Sign out</button>
+        <div className="flex items-center gap-3"><AvatarFace a={prefs.avatar} size={36} /><button onClick={signOut} className="min-h-11 text-sm text-muted underline">Sign out</button></div>
       </header>
       {memberships.length > 1 && (
         <nav className="mb-5 flex gap-2 overflow-x-auto" aria-label="Your views">

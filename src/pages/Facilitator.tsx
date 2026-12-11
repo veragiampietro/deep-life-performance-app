@@ -7,7 +7,7 @@ import People from './facilitator/People'
 import Programme from './facilitator/Programme'
 import FacMissions from './facilitator/FacMissions'
 import Updates from './facilitator/Updates'
-import Admin from './Admin'
+import Admin, { PushKeys } from './Admin'
 import Points from './facilitator/Points'
 import Feedback from './facilitator/Feedback'
 
@@ -31,7 +31,7 @@ export default function Facilitator({ cohortId }: { cohortId: string }) {
   if (!loaded) return <Empty>Loading…</Empty>
   if (!cohort) return <Empty>This cohort could not be loaded.</Empty>
   const tabs: [Tab, string][] = [['overview', 'Overview'], ['people', 'People'], ['programme', 'Programme'], ['missions', 'Missions'], ['updates', 'Updates'], ['points', 'Points'], ['feedback', 'Feedback']]
-  if (isAdmin) tabs.push(['admin', 'New cohort'])
+  if (isAdmin) tabs.push(['admin', 'Admin'])
   return (
     <section>
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
@@ -42,7 +42,7 @@ export default function Facilitator({ cohortId }: { cohortId: string }) {
       {tab === 'updates' && <Updates cohortId={cohortId} userId={userId} />}
       {tab === 'points' && <Points cohortId={cohortId} userId={userId} />}
       {tab === 'feedback' && <Feedback cohortId={cohortId} rows={rows} />}
-      {tab === 'admin' && <Admin />}
+      {tab === 'admin' && <div className="flex flex-col gap-5"><Admin /><PushKeys /></div>}
     </section>
   )
 }

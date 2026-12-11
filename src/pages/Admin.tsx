@@ -56,3 +56,19 @@ export default function Admin({ onCreated }: { onCreated?: () => void }) {
     </Card>
   )
 }
+
+/** Admin: create the keys for phone notifications, in this browser. */
+export function PushKeys() {
+  const [k, setK] = useState<{ publicKey: string; privateKey: string } | null>(null)
+  return (
+    <Card title="Phone notification keys">
+      <Muted>Needed once. Create the keys, copy the public key to Claude, and paste both into Supabase secrets as VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY. The private key is created on this device; keep it only in Supabase.</Muted>
+      {!k ? <div className="mt-3"><Button onClick={async () => setK(await (await import('../lib/push')).makeVapidKeys())}>Create keys</Button></div> : (
+        <div className="mt-3 flex flex-col gap-2 text-sm">
+          <label>Public key<Input readOnly value={k.publicKey} onFocus={(e) => e.target.select()} /></label>
+          <label>Private key (secret)<Input readOnly value={k.privateKey} onFocus={(e) => e.target.select()} /></label>
+        </div>
+      )}
+    </Card>
+  )
+}

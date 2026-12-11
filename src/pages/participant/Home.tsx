@@ -4,6 +4,7 @@ import { Button, Card, Muted } from '../../components/ui'
 import { ReactionBar, useReactions } from '../../components/Reactions'
 import Ranking from '../../components/Ranking'
 import Feed from './Feed'
+import GuideCard from '../../components/GuideCard'
 
 const fmt = (s: string) => parseDate(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
 
@@ -21,6 +22,7 @@ export default function Home({ userId, cohort, week, steps, done, breathedToday,
 
   return (
     <div className="flex flex-col gap-5">
+      <GuideCard next={breathedToday ? (next ? `${next.template_steps.title}, ${next.template_steps.detail?.toLowerCase() ?? ''}.` : 'enjoy your progress.') : 'five minutes of breathing in the Breathe tab.'} />
       <Card>
         <div className="flex items-center gap-5">
           <svg viewBox="0 0 120 120" className="h-28 w-28 shrink-0" role="img" aria-label={`${count} of ${steps.length} steps done`}>
@@ -69,7 +71,7 @@ export default function Home({ userId, cohort, week, steps, done, breathedToday,
         </Card>
       )}
 
-      <Ranking cohortId={cohort.id} userId={userId} />
+      <Ranking cohortId={cohort.id} userId={userId} world={cohort.kind === 'self_guided'} />
       <Feed userId={userId} cohortId={cohort.id} />
     </div>
   )

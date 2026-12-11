@@ -36,3 +36,5 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: 0
   #certificate, #certificate * { visibility: visible; }
   #certificate { position: fixed; inset: 0; border-radius: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+html[data-dark] .logo { filter: invert(1) brightness(1.8); }

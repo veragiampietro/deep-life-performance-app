@@ -47,7 +47,7 @@ update public.profiles set is_admin = true where email = 'YOUR EMAIL';
 3. No sign-up hook: sign-up is open because the self-guided programme is sold to anyone. Corporate cohorts stay private because membership only comes from an invitation.
 4. Optional: **Authentication > Emails > Magic Link**: add `Your code: {{ .Token }}` to the message so people can type a 6-digit code instead of tapping the link (useful when the app is installed on a phone).
 
-Existing project upgrading from Phase 0: run `0003_invitations.sql`, `0004_engagement.sql` and `0005_self_guided.sql` from `supabase/migrations/`, in that order, then do steps 1.3 and 3.
+Existing project upgrading from Phase 0: run the migrations from `0003` to `0007` in `supabase/migrations/`, in order, then do steps 1.3 and 3.
 
 ### 4. Self-guided programme (when ready to sell)
 - **Paddle**: create a product and a one-off price. Put the client-side token and price id in `.env.production` as `VITE_PADDLE_CLIENT_TOKEN` and `VITE_PADDLE_PRICE_ID` (both public). Deploy `supabase/functions/paddle-webhook` and set its secret `PADDLE_WEBHOOK_SECRET` in Supabase; point a Paddle notification for `transaction.completed` to the function URL.
@@ -60,3 +60,9 @@ Existing project upgrading from Phase 0: run `0003_invitations.sql`, `0004_engag
 - **Phase 1 (MVP, built):** invites, dive line, daily breathing, missions (propose, vote, track), reflections, start assessment, facilitator overview and posts.
 - **Phase 2:** mid, final and follow-up assessments, observations, peer feedback, company view, report, reminders.
 - **Phase 3:** multiple cohorts and companies, 6-week and executive versions, certificate, data export and deletion.
+
+### 5. Phone notifications
+1. In the app, as admin: **Admin > Phone notification keys > Create keys**. Put the public key in `.env.production` as `VITE_VAPID_PUBLIC_KEY` (public) and both keys in Supabase secrets as `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`.
+2. Deploy `send-reminders` and `notify-cohort` from `supabase/functions/`. Add a secret `CRON_SECRET` (long random text).
+3. **Integrations > Cron**: every 15 minutes, call the `send-reminders` Edge Function with header `x-cron-secret: <CRON_SECRET>`.
+4. On iPhone, notifications work only once the app is added to the Home Screen (iOS 16.4 or later).

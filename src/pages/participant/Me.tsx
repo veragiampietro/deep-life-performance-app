@@ -4,6 +4,8 @@ import { GRADUATION_STEPS, SKILLS } from '../../lib/programme'
 import { SAT_TEXT } from '../../lib/satisfaction'
 import Certificate from './Certificate'
 import Dialog from '../../components/Dialog'
+import MakeItYours from './MakeItYours'
+import Notifications from './Notifications'
 import { SKILL_PROMPTS } from '../../lib/questions'
 import { currentAssessment, KIND_LABEL, type AssessmentKind } from '../../lib/assessment'
 import { Button, Card, Input, Muted, TextArea } from '../../components/ui'
@@ -16,6 +18,7 @@ type Sat = { overall: number; recommend: number; answers: Record<string, string>
 export default function Me({ userId, cohort, steps, done: doneSteps }: { userId: string; cohort: Cohort; steps: CohortStep[]; done: Set<string> }) {
   const cohortId = cohort.id, startDate = cohort.start_date
   const [hide, setHide] = useState(false)
+  const [nick, setNick] = useState('')
   const [cert, setCert] = useState(false)
   const [sat, setSat] = useState<Partial<Sat>>({ answers: {} })
   const [satSaved, setSatSaved] = useState(false)
@@ -32,11 +35,11 @@ export default function Me({ userId, cohort, steps, done: doneSteps }: { userId:
 
   async function load() {
     const [{ data: p }, { data: a }, { data: st }] = await Promise.all([
-      db().from('profiles').select('full_name, hide_from_ranking').eq('id', userId).single(),
+      db().from('profiles').select('full_name, hide_from_ranking, display_name').eq('id', userId).single(),
       db().from('assessments').select('kind, scores').eq('user_id', userId).eq('cohort_id', cohortId),
       db().from('satisfaction').select('overall, recommend, answers, review, review_consent, review_name').eq('user_id', userId).eq('cohort_id', cohortId).maybeSingle(),
     ])
-    setName(p?.full_name ?? ''); setSavedName(p?.full_name ?? ''); setHide(Boolean(p?.hide_from_ranking))
+    setName(p?.full_name ?? ''); setSavedName(p?.full_name ?? ''); setHide(Boolean(p?.hide_from_ranking)); setNick(p?.display_name ?? '')
     if (st) { setSat(st as Sat); setSatSaved(true) }
     const as = (a ?? []) as Assessment[]
     setList(as)
@@ -67,6 +70,8 @@ export default function Me({ userId, cohort, steps, done: doneSteps }: { userId:
   const done = ORDER.filter((k) => list.some((a) => a.kind === k))
   return (
     <div className="flex flex-col gap-5">
+      <MakeItYours key={nick} userId={userId} displayName={nick} onName={setNick} />
+      <Notifications userId={userId} />
       <Card title="Your name">
         <div className="flex gap-2">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} aria-label="Your name" placeholder="First and last name" />
@@ -145,7 +150,7 @@ export default function Me({ userId, cohort, steps, done: doneSteps }: { userId:
 
       <Card title="Ranking">
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={!hide} onChange={(e) => toggleHide(!e.target.checked)} className="h-5 w-5 accent-[#1F3345]" />Show me in the group ranking</label>
-        <Muted>The ranking shows your first name and points to your group only. Your company never sees it.</Muted>
+        <Muted>Rankings show your avatar and your ranking name (or first name and initial) with your points. Your company never sees them.</Muted>
       </Card>
     </div>
   )
