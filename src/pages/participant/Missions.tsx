@@ -79,13 +79,13 @@ export default function Missions({ userId, cohortId, steps }: { userId: string; 
             <p className="text-lg">{active.text}</p>
             {weekDays.length > 0 && (
               <>
-                <p className="mt-4 mb-2 text-sm text-concrete">Tap each day you did it. {days.size} of 7.</p>
+                <p className="mt-4 mb-2 text-sm text-muted">Tap each day you did it. {days.size} of 7.</p>
                 <div className="grid grid-cols-7 gap-1">
                   {weekDays.map((d) => {
                     const on = days.has(d), future = d > localDate()
                     return (
                       <button key={d} onClick={() => toggleDay(d)} disabled={future} aria-pressed={on}
-                        className={`min-h-11 rounded-lg text-sm ${on ? 'bg-deep-pink text-bone' : 'border border-line'} disabled:opacity-40`}>
+                        className={`min-h-11 rounded-lg text-sm ${on ? 'bg-navy text-ivory' : 'border border-line'} disabled:opacity-40`}>
                         {parseDate(d).toLocaleDateString('en-GB', { weekday: 'narrow' })}
                       </button>
                     )
@@ -105,9 +105,9 @@ export default function Missions({ userId, cohortId, steps }: { userId: string; 
             {proposals.map((m) => (
               <li key={m.id}>
                 <button disabled={busy} onClick={() => vote(m.id)} aria-pressed={myVote === m.id}
-                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left ${myVote === m.id ? 'border-deep-pink' : 'border-line'}`}>
-                  <span>{m.text}{m.proposed_by === userId && <span className="ml-2 text-xs text-concrete">yours</span>}</span>
-                  <span className="shrink-0 text-sm text-concrete">{totals[m.id] ?? 0} {myVote === m.id ? '✓' : ''}</span>
+                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left ${myVote === m.id ? 'border-accent' : 'border-line'}`}>
+                  <span>{m.text}{m.proposed_by === userId && <span className="ml-2 text-xs text-muted">yours</span>}</span>
+                  <span className="shrink-0 text-sm text-muted">{totals[m.id] ?? 0} {myVote === m.id ? '✓' : ''}</span>
                 </button>
               </li>
             ))}

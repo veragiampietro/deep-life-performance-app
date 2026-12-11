@@ -3,7 +3,7 @@ import type { StepKind } from './programme'
 
 export const db = () => supabase!
 
-export type Cohort = { id: string; name: string; start_date: string; company_id: string | null }
+export type Cohort = { id: string; name: string; start_date: string; company_id: string | null; kind: 'corporate' | 'self_guided' }
 export type CohortStep = { id: string; due_date: string | null; template_steps: { position: number; week: number; kind: StepKind; title: string; detail: string | null } }
 export type Mission = { id: string; round: number; text: string; status: 'proposed' | 'chosen' | 'archived'; proposed_by: string | null }
 export type Post = { id: string; kind: 'update' | 'feed'; body: string; created_at: string; author_id: string | null; profiles: { full_name: string | null } | null }
@@ -23,7 +23,7 @@ export const roundOfPosition = (p: number) => MISSION_POSITIONS.indexOf(p) + 1
 
 export async function loadCohort(cohortId: string) {
   const [{ data: cohort }, { data: steps }] = await Promise.all([
-    db().from('cohorts').select('id, name, start_date, company_id').eq('id', cohortId).single(),
+    db().from('cohorts').select('id, name, start_date, company_id, kind').eq('id', cohortId).single(),
     db().from('cohort_steps').select('id, due_date, template_steps(position, week, kind, title, detail)').eq('cohort_id', cohortId),
   ])
   const sorted = ((steps ?? []) as unknown as CohortStep[]).sort((a, b) => a.template_steps.position - b.template_steps.position)

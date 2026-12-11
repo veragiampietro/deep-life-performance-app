@@ -38,13 +38,13 @@ export default function Company({ cohortId }: { cohortId: string }) {
           <Stat label="On track" value={hidden ? '–' : `${act!.pct_on_track}%`} />
           <Stat label="Avg steps done" value={hidden ? '–' : `${act!.avg_steps}/15`} />
         </div>
-        {hidden && <p className="mt-3 text-sm text-concrete">Figures appear when the cohort has 5 or more participants.</p>}
-        {!hidden && <p className="mt-3 text-sm text-concrete">Breathing practice: on average {act!.avg_breathing_days_7} of the last 7 days.</p>}
+        {hidden && <p className="mt-3 text-sm text-muted">Figures appear when the cohort has 5 or more participants.</p>}
+        {!hidden && <p className="mt-3 text-sm text-muted">Breathing practice: on average {act!.avg_breathing_days_7} of the last 7 days.</p>}
       </Card>
       <Card title="Pressure Intelligence: group averages (1 to 10)">
         {kinds.length === 0 ? <Empty>No group results yet.</Empty> : (
           <table className="w-full text-sm">
-            <thead><tr className="text-concrete"><th className="py-1 text-left font-normal">Skill</th>{kinds.map((k) => <th key={k} className="text-right font-normal">{KIND_LABEL[k]}</th>)}</tr></thead>
+            <thead><tr className="text-muted"><th className="py-1 text-left font-normal">Skill</th>{kinds.map((k) => <th key={k} className="text-right font-normal">{KIND_LABEL[k]}</th>)}</tr></thead>
             <tbody>{SKILLS.map((s) => (
               <tr key={s} className="border-t border-line"><td className="py-2">{s}</td>{kinds.map((k) => <td key={k} className="text-right tabular-nums">{skills.find((r) => r.skill === s && r.assessment_kind === k)?.avg_score ?? '–'}</td>)}</tr>
             ))}</tbody>
@@ -64,5 +64,5 @@ export default function Company({ cohortId }: { cohortId: string }) {
   )
 }
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-2xl bg-black p-4"><p className="text-xs text-concrete">{label}</p><p className="text-xl font-bold">{value}</p></div>
+  <div className="rounded-2xl bg-page p-4"><p className="text-xs text-muted">{label}</p><p className="text-xl font-bold">{value}</p></div>
 )

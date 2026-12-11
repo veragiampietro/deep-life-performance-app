@@ -51,7 +51,7 @@ export default function FacMissions({ cohortId, userId, steps }: { cohortId: str
               <ul className="flex flex-col divide-y divide-line">
                 {list.map((m) => (
                   <li key={m.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
-                    <span><span className="block">{m.text}</span><span className="block text-sm text-concrete">{totals[m.id] ?? 0} votes{m.status === 'chosen' ? ' · chosen' : ''}</span></span>
+                    <span><span className="block">{m.text}</span><span className="block text-sm text-muted">{totals[m.id] ?? 0} votes{m.status === 'chosen' ? ' · chosen' : ''}</span></span>
                     {m.status !== 'chosen' && <Button variant="quiet" onClick={() => choose(m)}>Choose</Button>}
                   </li>
                 ))}

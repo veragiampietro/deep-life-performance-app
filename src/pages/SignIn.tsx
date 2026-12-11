@@ -35,21 +35,21 @@ export default function SignIn() {
         <form onSubmit={verify} className="flex w-full flex-col gap-3 text-center">
           <p>Check your inbox. We sent an email to <b>{email}</b>. Tap its link, or type the 6-digit code here.</p>
           <input inputMode="numeric" autoComplete="one-time-code" maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
-            aria-label="Code from the email" className="min-h-12 rounded-lg border border-line bg-graphite px-4 text-center text-2xl tracking-widest text-bone" />
-          <button disabled={code.length < 6} className="min-h-12 rounded-lg bg-deep-pink font-semibold text-bone disabled:opacity-60">Sign in</button>
-          {error && <p role="alert" className="text-sm text-signal-pink">{error}</p>}
-          <button type="button" onClick={() => { setState('idle'); setCode(''); setError('') }} className="min-h-11 text-sm text-concrete underline">Use another email</button>
+            aria-label="Code from the email" className="min-h-12 rounded-lg border border-line bg-card px-4 text-center text-2xl tracking-widest text-ink" />
+          <button disabled={code.length < 6} className="min-h-12 rounded-lg bg-navy text-ivory font-semibold disabled:opacity-60">Sign in</button>
+          {error && <p role="alert" className="text-sm text-alert">{error}</p>}
+          <button type="button" onClick={() => { setState('idle'); setCode(''); setError('') }} className="min-h-11 text-sm text-muted underline">Use another email</button>
         </form>
       ) : (
         <form onSubmit={submit} className="flex w-full flex-col gap-3">
-          <label htmlFor="email" className="text-sm text-concrete">Your work email</label>
+          <label htmlFor="email" className="text-sm text-muted">Your email</label>
           <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-            className="min-h-12 rounded-lg border border-line bg-graphite px-4 text-base text-bone" />
-          <button disabled={state === 'sending'} className="min-h-12 rounded-lg bg-deep-pink font-semibold text-bone disabled:opacity-60">
+            className="min-h-12 rounded-lg border border-line bg-card px-4 text-base text-ink" />
+          <button disabled={state === 'sending'} className="min-h-12 rounded-lg bg-navy text-ivory font-semibold disabled:opacity-60">
             {state === 'sending' ? 'Sending…' : 'Email me a sign-in code'}
           </button>
-          {state === 'error' && <p role="alert" className="text-sm text-signal-pink">{error}</p>}
-          <p className="text-xs text-concrete">No password needed. Your answers stay private and are never used in performance reviews.</p>
+          {state === 'error' && <p role="alert" className="text-sm text-alert">{error}</p>}
+          <p className="text-xs text-muted">No password needed. Your answers stay private and are never used in performance reviews.</p>
         </form>
       )}
     </main>

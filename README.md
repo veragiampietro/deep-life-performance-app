@@ -44,10 +44,15 @@ npm run dev
 update public.profiles set is_admin = true where email = 'YOUR EMAIL';
 ```
 
-3. **Authentication > Hooks > Add hook > Before User Created**: type **Postgres**, schema `public`, function `hook_invite_only`. From now on only invited emails can create an account.
+3. No sign-up hook: sign-up is open because the self-guided programme is sold to anyone. Corporate cohorts stay private because membership only comes from an invitation.
 4. Optional: **Authentication > Emails > Magic Link**: add `Your code: {{ .Token }}` to the message so people can type a 6-digit code instead of tapping the link (useful when the app is installed on a phone).
 
-Existing project upgrading from Phase 0: run `supabase/migrations/0003_invitations.sql` and then `0004_engagement.sql`, then do steps 1.3 and 3.
+Existing project upgrading from Phase 0: run `0003_invitations.sql`, `0004_engagement.sql` and `0005_self_guided.sql` from `supabase/migrations/`, in that order, then do steps 1.3 and 3.
+
+### 4. Self-guided programme (when ready to sell)
+- **Paddle**: create a product and a one-off price. Put the client-side token and price id in `.env.production` as `VITE_PADDLE_CLIENT_TOKEN` and `VITE_PADDLE_PRICE_ID` (both public). Deploy `supabase/functions/paddle-webhook` and set its secret `PADDLE_WEBHOOK_SECRET` in Supabase; point a Paddle notification for `transaction.completed` to the function URL.
+- **Videos**: upload to Cloudflare Stream with "require signed URLs" on, then put each video id in `template_steps.video_uid` for its week. Deploy `supabase/functions/video-url` with secrets `CF_ACCOUNT_ID`, `CF_STREAM_TOKEN`, `CF_STREAM_CUSTOMER`.
+- Week 1 is free; weeks 2 to 12 unlock after payment. To give someone free access, an admin inserts a row in `enrollments` with `source = 'gift'`.
 
 ## Roadmap
 

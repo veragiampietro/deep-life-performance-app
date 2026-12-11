@@ -56,13 +56,13 @@ export default function Breathe({ userId, onLogged }: { userId: string; onLogged
       <Card>
         <div className="relative mx-auto aspect-square w-full max-w-xs">
           <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" aria-hidden>
-            {[95, 75, 55].map((r) => <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#2A2A31" />)}
-            <circle cx="100" cy="100" r="85" fill="#DE3F8C" fillOpacity="0.18" stroke="#DE3F8C" strokeWidth="1.5"
+            {[95, 75, 55].map((r) => <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="#D9D1C5" />)}
+            <circle cx="100" cy="100" r="85" fill="#4F82A6" fillOpacity="0.18" stroke="#4F82A6" strokeWidth="1.5"
               style={{ transformOrigin: '100px 100px', transform: `scale(${scale})`, transition: `transform ${dur}s ease-in-out` }} />
           </svg>
           <div className="absolute inset-0 grid place-content-center text-center" aria-live="polite">
             <p className="text-2xl font-semibold">{phase >= 0 ? LABEL[phase] : 'Ready'}</p>
-            <p className="text-concrete">{phase >= 0 ? count : `${MINUTES} minutes`}</p>
+            <p className="text-muted">{phase >= 0 ? count : `${MINUTES} minutes`}</p>
           </div>
         </div>
         <div className="mt-4 flex items-center justify-center gap-3">
@@ -74,13 +74,13 @@ export default function Breathe({ userId, onLogged }: { userId: string; onLogged
         <div className="mb-3 flex flex-wrap gap-2">
           {PRESETS.map((x) => (
             <button key={x.id} disabled={running} onClick={() => setPreset(x)} aria-pressed={preset.id === x.id}
-              className={`min-h-11 rounded-lg border px-3 text-left text-sm ${preset.id === x.id ? 'border-deep-pink' : 'border-line'}`}>
-              {x.name}<span className="block text-xs text-concrete">{x.p.filter((v, i) => v || i % 2 === 0).join(' · ')} s</span>
+              className={`min-h-11 rounded-lg border px-3 text-left text-sm ${preset.id === x.id ? 'border-accent' : 'border-line'}`}>
+              {x.name}<span className="block text-xs text-muted">{x.p.filter((v, i) => v || i % 2 === 0).join(' · ')} s</span>
             </button>
           ))}
         </div>
         <Muted>{preset.why}</Muted>
-        <p className="mt-3 text-xs text-concrete">Breathe through the nose, seated or lying down. Never practise breath holds in or near water on your own.</p>
+        <p className="mt-3 text-xs text-muted">Breathe through the nose, seated or lying down. Never practise breath holds in or near water on your own.</p>
       </Card>
     </div>
   )

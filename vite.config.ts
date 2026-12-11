@@ -14,8 +14,8 @@ export default defineConfig({
         name: 'DeepLife Performance',
         short_name: 'Deep Life',
         description: 'Your guide through The Limit Is You programme.',
-        theme_color: '#0A0A0C',
-        background_color: '#0A0A0C',
+        theme_color: '#FAF8F5',
+        background_color: '#FAF8F5',
         display: 'standalone',
         start_url: '/',
         icons: [

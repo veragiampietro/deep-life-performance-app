@@ -33,26 +33,26 @@ export default function Programme({ steps, rows, onChange }: { steps: CohortStep
         <ul className="mt-3 flex flex-col divide-y divide-line">
           {steps.map((s) => (
             <li key={s.id} className="flex min-h-14 items-center justify-between gap-3 py-2">
-              <span><span className="block text-xs text-concrete">Week {s.template_steps.week}</span><span className={s.template_steps.kind === 'in_person' ? 'font-semibold' : ''}>{s.template_steps.title}</span></span>
+              <span><span className="block text-xs text-muted">Week {s.template_steps.week}</span><span className={s.template_steps.kind === 'in_person' ? 'font-semibold' : ''}>{s.template_steps.title}</span></span>
               <input type="date" defaultValue={s.due_date ?? ''} onBlur={(e) => e.target.value !== s.due_date && move(s.id, e.target.value)}
-                aria-label={`Date of ${s.template_steps.title}`} className="min-h-11 rounded-lg border border-line bg-black px-2 text-bone" />
+                aria-label={`Date of ${s.template_steps.title}`} className="min-h-11 rounded-lg border border-line bg-page px-2 text-ink" />
             </li>
           ))}
         </ul>
       </Card>
       <Card title="Attendance">
         <Muted>Tick who attended each in-person day. A tick also marks the step done for that person.</Muted>
-        {rows.length === 0 ? <p className="mt-3 text-sm text-concrete">No participants yet.</p> : (
+        {rows.length === 0 ? <p className="mt-3 text-sm text-muted">No participants yet.</p> : (
           <div className="-mx-5 mt-3 overflow-x-auto px-5">
             <table className="w-full min-w-[420px] text-sm">
-              <thead><tr className="text-concrete"><th className="py-2 text-left font-normal">Name</th>{inPerson.map((s) => <th key={s.id} className="px-1 font-normal">W{s.template_steps.week}</th>)}</tr></thead>
+              <thead><tr className="text-muted"><th className="py-2 text-left font-normal">Name</th>{inPerson.map((s) => <th key={s.id} className="px-1 font-normal">W{s.template_steps.week}</th>)}</tr></thead>
               <tbody>{rows.map((r) => (
                 <tr key={r.user_id} className="border-t border-line">
                   <td className="py-2">{r.full_name || r.email}</td>
                   {inPerson.map((s) => (
                     <td key={s.id} className="text-center">
                       <input type="checkbox" checked={att.has(`${r.user_id}:${s.id}`)} onChange={() => toggle(r.user_id, s.id)}
-                        aria-label={`${r.full_name || r.email} attended ${s.template_steps.title}`} className="h-6 w-6 accent-[#DE3F8C]" />
+                        aria-label={`${r.full_name || r.email} attended ${s.template_steps.title}`} className="h-6 w-6 accent-[#1F3345]" />
                     </td>
                   ))}
                 </tr>

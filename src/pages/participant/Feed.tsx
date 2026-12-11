@@ -26,10 +26,10 @@ export default function Feed({ userId, cohortId }: { userId: string; cohortId: s
         <ul className="mt-4 flex flex-col divide-y divide-line">
           {posts.map((p) => (
             <li key={p.id} className="py-3">
-              <p className="text-sm text-concrete">{p.profiles?.full_name?.split(' ')[0] ?? 'A participant'} · {new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
+              <p className="text-sm text-muted">{p.profiles?.full_name?.split(' ')[0] ?? 'A participant'} · {new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
               <p className="whitespace-pre-line">{p.body}</p>
               <ReactionBar postId={p.id} userId={userId} all={list} onChange={reload} />
-              {p.author_id === userId && <button onClick={() => remove(p.id)} className="min-h-11 text-sm text-concrete underline">Delete</button>}
+              {p.author_id === userId && <button onClick={() => remove(p.id)} className="min-h-11 text-sm text-muted underline">Delete</button>}
             </li>
           ))}
         </ul>

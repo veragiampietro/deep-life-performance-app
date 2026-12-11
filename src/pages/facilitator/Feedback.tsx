@@ -22,14 +22,14 @@ export default function Feedback({ cohortId, rows }: { cohortId: string; rows: R
       <Card title="Satisfaction">
         <Muted>The questionnaire opens for participants 7 days after the last step. {n} of {rows.length} answered.</Muted>
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-black p-4"><p className="text-xs text-concrete">Average satisfaction</p><p className="text-2xl font-bold">{avg}<span className="text-sm font-normal text-concrete"> /10</span></p></div>
-          <div className="rounded-2xl bg-black p-4"><p className="text-xs text-concrete">Net Promoter Score</p><p className="text-2xl font-bold">{nps ?? '–'}</p></div>
+          <div className="rounded-2xl bg-page p-4"><p className="text-xs text-muted">Average satisfaction</p><p className="text-2xl font-bold">{avg}<span className="text-sm font-normal text-muted"> /10</span></p></div>
+          <div className="rounded-2xl bg-page p-4"><p className="text-xs text-muted">Net Promoter Score</p><p className="text-2xl font-bold">{nps ?? '–'}</p></div>
         </div>
       </Card>
       <Card title="Reviews you may publish">
         {reviews.length === 0 ? <Empty>No reviews with permission yet.</Empty> : (
           <ul className="flex flex-col divide-y divide-line">{reviews.map((s) => (
-            <li key={s.user_id} className="py-3"><p className="whitespace-pre-line">“{s.review}”</p><p className="text-sm text-concrete">{s.review_name || 'No signature given'}</p></li>
+            <li key={s.user_id} className="py-3"><p className="whitespace-pre-line">“{s.review}”</p><p className="text-sm text-muted">{s.review_name || 'No signature given'}</p></li>
           ))}</ul>
         )}
       </Card>
@@ -38,8 +38,8 @@ export default function Feedback({ cohortId, rows }: { cohortId: string; rows: R
           <ul className="flex flex-col divide-y divide-line">{list.map((s) => (
             <li key={s.user_id} className="py-3 text-sm">
               <p className="font-semibold">{who(s.user_id)} · {s.overall}/10 · recommend {s.recommend}/10</p>
-              {SAT_TEXT.map((t) => s.answers?.[t.key] ? <p key={t.key} className="mt-1"><span className="text-concrete">{t.q} </span>{s.answers[t.key]}</p> : null)}
-              {s.review && !s.review_consent && <p className="mt-1"><span className="text-concrete">Review (not for publication): </span>{s.review}</p>}
+              {SAT_TEXT.map((t) => s.answers?.[t.key] ? <p key={t.key} className="mt-1"><span className="text-muted">{t.q} </span>{s.answers[t.key]}</p> : null)}
+              {s.review && !s.review_consent && <p className="mt-1"><span className="text-muted">Review (not for publication): </span>{s.review}</p>}
             </li>
           ))}</ul>
         )}

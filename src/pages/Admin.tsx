@@ -44,14 +44,14 @@ export default function Admin({ onCreated }: { onCreated?: () => void }) {
         <label className="flex flex-col gap-1 text-sm">Cohort name<Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. UBS Zurich, spring 2027" maxLength={80} /></label>
         <label className="flex flex-col gap-1 text-sm">Start date (week 1, first in-person day)<Input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
         <label className="flex flex-col gap-1 text-sm">Company
-          <select value={companyId} onChange={(e) => setCompanyId(e.target.value)} className="min-h-11 rounded-lg border border-line bg-black px-3 text-base text-bone">
+          <select value={companyId} onChange={(e) => setCompanyId(e.target.value)} className="min-h-11 rounded-lg border border-line bg-page px-3 text-base text-ink">
             <option value="">None (test or private cohort)</option>
             {companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             <option value="new">New company…</option>
           </select>
         </label>
         {companyId === 'new' && <Input value={newCompany} onChange={(e) => setNewCompany(e.target.value)} placeholder="Company name" aria-label="New company name" maxLength={80} />}
-        <div className="flex items-center justify-end gap-3">{msg && <span role="status" className="text-sm text-concrete">{msg}</span>}<Button onClick={create} disabled={busy}>Create cohort</Button></div>
+        <div className="flex items-center justify-end gap-3">{msg && <span role="status" className="text-sm text-muted">{msg}</span>}<Button onClick={create} disabled={busy}>Create cohort</Button></div>
       </div>
     </Card>
   )

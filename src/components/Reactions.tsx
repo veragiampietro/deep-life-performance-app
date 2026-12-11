@@ -31,8 +31,8 @@ export function ReactionBar({ postId, userId, all, onChange }: { postId: string;
         const n = all.filter((r) => r.post_id === postId && r.emoji === e).length
         return (
           <button key={e} onClick={() => toggle(e)} aria-pressed={mine.has(e)} aria-label={`React ${e}${n ? `, ${n}` : ''}`}
-            className={`flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm ${mine.has(e) ? 'border border-deep-pink bg-black' : 'border border-line'}`}>
-            <span aria-hidden>{EMOJI[e]}</span>{n > 0 && <span className="tabular-nums text-concrete">{n}</span>}
+            className={`flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 text-sm ${mine.has(e) ? 'border border-accent bg-page' : 'border border-line'}`}>
+            <span aria-hidden>{EMOJI[e]}</span>{n > 0 && <span className="tabular-nums text-muted">{n}</span>}
           </button>
         )
       })}

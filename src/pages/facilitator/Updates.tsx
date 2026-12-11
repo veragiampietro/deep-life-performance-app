@@ -28,10 +28,10 @@ export default function Updates({ cohortId, userId }: { cohortId: string; userId
         {list.length === 0 ? <Empty>No updates yet.</Empty> : (
           <ul className="flex flex-col divide-y divide-line">{list.map((p) => (
             <li key={p.id} className="py-3">
-              <p className="text-sm text-concrete">{new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
+              <p className="text-sm text-muted">{new Date(p.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
               <p className="whitespace-pre-line">{p.body}</p>
               <p className="mt-1 text-sm">{(Object.keys(EMOJI) as (keyof typeof EMOJI)[]).map((e) => { const n = reacts.filter((r) => r.post_id === p.id && r.emoji === e).length; return n ? <span key={e} className="mr-3">{EMOJI[e]} {n}</span> : null })}</p>
-              <button onClick={() => remove(p.id)} className="min-h-11 text-sm text-concrete underline">Delete</button>
+              <button onClick={() => remove(p.id)} className="min-h-11 text-sm text-muted underline">Delete</button>
             </li>
           ))}</ul>
         )}

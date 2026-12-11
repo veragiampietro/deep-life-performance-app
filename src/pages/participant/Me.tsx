@@ -81,22 +81,22 @@ export default function Me({ userId, cohort, steps, done: doneSteps }: { userId:
           {SKILLS.map((s) => (
             <fieldset key={s} className="mt-4">
               <legend className="font-semibold">{s}</legend>
-              <p className="mb-2 text-sm text-concrete">{SKILL_PROMPTS[s]}</p>
+              <p className="mb-2 text-sm text-muted">{SKILL_PROMPTS[s]}</p>
               <div className="grid grid-cols-10 gap-1">
                 {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
                   <button key={n} type="button" aria-pressed={draft[s] === n} aria-label={`${s}: ${n} of 10`}
                     onClick={() => setDraft((d) => ({ ...d, [s]: n }))}
-                    className={`min-h-11 rounded-md text-sm ${draft[s] === n ? 'bg-deep-pink' : 'border border-line'}`}>{n}</button>
+                    className={`min-h-11 rounded-md text-sm ${draft[s] === n ? 'bg-navy text-ivory' : 'border border-line'}`}>{n}</button>
                 ))}
               </div>
             </fieldset>
           ))}
-          <div className="mt-4 flex items-center justify-end gap-3">{msg && <span role="status" className="text-sm text-concrete">{msg}</span>}<Button onClick={saveAssessment}>Save</Button></div>
+          <div className="mt-4 flex items-center justify-end gap-3">{msg && <span role="status" className="text-sm text-muted">{msg}</span>}<Button onClick={saveAssessment}>Save</Button></div>
         </>)}
         {done.length > 0 && (
           <table className="mt-6 w-full text-sm">
-            <caption className="mb-2 text-left text-concrete">Your scores so far</caption>
-            <thead><tr className="text-concrete"><th className="py-1 text-left font-normal">Skill</th>{done.map((k) => <th key={k} className="py-1 text-right font-normal">{KIND_LABEL[k]}</th>)}</tr></thead>
+            <caption className="mb-2 text-left text-muted">Your scores so far</caption>
+            <thead><tr className="text-muted"><th className="py-1 text-left font-normal">Skill</th>{done.map((k) => <th key={k} className="py-1 text-right font-normal">{KIND_LABEL[k]}</th>)}</tr></thead>
             <tbody>{SKILLS.map((s) => (
               <tr key={s} className="border-t border-line"><td className="py-2">{s}</td>{done.map((k) => <td key={k} className="py-2 text-right tabular-nums">{list.find((a) => a.kind === k)?.scores[s] ?? ''}</td>)}</tr>
             ))}</tbody>
@@ -113,7 +113,7 @@ export default function Me({ userId, cohort, steps, done: doneSteps }: { userId:
       <Dialog open={cert} onClose={() => setCert(false)}>
         <Certificate name={savedName || 'Participant'} cohort={cohort.name} steps={stepCount} date={new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} />
         <div className="mt-4 flex justify-end gap-2"><Button variant="quiet" onClick={() => setCert(false)}>Close</Button><Button onClick={() => window.print()}>Save as PDF</Button></div>
-        {!savedName && <p className="mt-2 text-sm text-concrete">Add your name above so it appears on the certificate.</p>}
+        {!savedName && <p className="mt-2 text-sm text-muted">Add your name above so it appears on the certificate.</p>}
       </Dialog>
 
       {satOpen && (
@@ -121,12 +121,12 @@ export default function Me({ userId, cohort, steps, done: doneSteps }: { userId:
           <Muted>Vera reads every answer. Your company only sees group averages, and only when at least 5 people answered.</Muted>
           <fieldset className="mt-4"><legend className="mb-2">Overall, how satisfied are you? (1 to 10)</legend>
             <div className="grid grid-cols-10 gap-1">{Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
-              <button key={n} type="button" aria-pressed={sat.overall === n} onClick={() => setSat((x) => ({ ...x, overall: n }))} className={`min-h-11 rounded-md text-sm ${sat.overall === n ? 'bg-deep-pink' : 'border border-line'}`}>{n}</button>
+              <button key={n} type="button" aria-pressed={sat.overall === n} onClick={() => setSat((x) => ({ ...x, overall: n }))} className={`min-h-11 rounded-md text-sm ${sat.overall === n ? 'bg-navy text-ivory' : 'border border-line'}`}>{n}</button>
             ))}</div>
           </fieldset>
           <fieldset className="mt-4"><legend className="mb-2">How likely are you to recommend it to a colleague? (0 to 10)</legend>
             <div className="grid grid-cols-11 gap-1">{Array.from({ length: 11 }, (_, i) => i).map((n) => (
-              <button key={n} type="button" aria-pressed={sat.recommend === n} onClick={() => setSat((x) => ({ ...x, recommend: n }))} className={`min-h-11 rounded-md text-sm ${sat.recommend === n ? 'bg-deep-pink' : 'border border-line'}`}>{n}</button>
+              <button key={n} type="button" aria-pressed={sat.recommend === n} onClick={() => setSat((x) => ({ ...x, recommend: n }))} className={`min-h-11 rounded-md text-sm ${sat.recommend === n ? 'bg-navy text-ivory' : 'border border-line'}`}>{n}</button>
             ))}</div>
           </fieldset>
           {SAT_TEXT.map((t) => (
@@ -137,14 +137,14 @@ export default function Me({ userId, cohort, steps, done: doneSteps }: { userId:
           <label className="mt-5 block font-semibold">Would you write a short review?
             <TextArea value={sat.review ?? ''} maxLength={1500} onChange={(e) => setSat((x) => ({ ...x, review: e.target.value }))} placeholder="A few sentences about your experience" />
           </label>
-          <label className="mt-3 flex min-h-11 items-start gap-3"><input type="checkbox" checked={Boolean(sat.review_consent)} onChange={(e) => setSat((x) => ({ ...x, review_consent: e.target.checked }))} className="mt-1 h-5 w-5 accent-[#DE3F8C]" />Vera may publish my review on her website and in her materials.</label>
+          <label className="mt-3 flex min-h-11 items-start gap-3"><input type="checkbox" checked={Boolean(sat.review_consent)} onChange={(e) => setSat((x) => ({ ...x, review_consent: e.target.checked }))} className="mt-1 h-5 w-5 accent-[#1F3345]" />Vera may publish my review on her website and in her materials.</label>
           {sat.review_consent && <Input className="mt-2" value={sat.review_name ?? ''} onChange={(e) => setSat((x) => ({ ...x, review_name: e.target.value }))} maxLength={80} placeholder="Sign it as, e.g. Anna M., Team Lead" aria-label="Sign the review as" />}
-          <div className="mt-4 flex items-center justify-end gap-3">{satMsg && <span role="status" className="text-sm text-concrete">{satMsg}</span>}<Button onClick={saveSat}>{satSaved ? 'Update' : 'Send'}</Button></div>
+          <div className="mt-4 flex items-center justify-end gap-3">{satMsg && <span role="status" className="text-sm text-muted">{satMsg}</span>}<Button onClick={saveSat}>{satSaved ? 'Update' : 'Send'}</Button></div>
         </Card>
       )}
 
       <Card title="Ranking">
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={!hide} onChange={(e) => toggleHide(!e.target.checked)} className="h-5 w-5 accent-[#DE3F8C]" />Show me in the group ranking</label>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={!hide} onChange={(e) => toggleHide(!e.target.checked)} className="h-5 w-5 accent-[#1F3345]" />Show me in the group ranking</label>
         <Muted>The ranking shows your first name and points to your group only. Your company never sees it.</Muted>
       </Card>
     </div>

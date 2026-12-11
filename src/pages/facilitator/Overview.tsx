@@ -3,7 +3,7 @@ import { Card, Empty, Muted } from '../../components/ui'
 
 export type Row = { user_id: string; full_name: string | null; email: string | null; steps_done: number; overdue: number; breathing_days_7: number; last_active: string | null }
 export const status = (r: Row) => (r.overdue >= 2 ? 'Behind' : r.overdue === 1 ? 'Watch' : 'On track')
-const TONE = { 'On track': 'text-bone', Watch: 'text-concrete', Behind: 'text-signal-pink' } as const
+const TONE = { 'On track': 'text-ink', Watch: 'text-muted', Behind: 'text-alert' } as const
 
 export default function Overview({ cohort, week, steps, rows }: { cohort: Cohort; week: number; steps: CohortStep[]; rows: Row[] }) {
   const today = localDate()
@@ -21,7 +21,7 @@ export default function Overview({ cohort, week, steps, rows }: { cohort: Cohort
         {rows.length === 0 ? <Empty>No participants yet. Invite them in People.</Empty> : (
           <div className="-mx-5 mt-3 overflow-x-auto px-5">
             <table className="w-full min-w-[480px] text-sm">
-              <thead><tr className="text-left text-concrete"><th className="py-2 font-normal">Name</th><th className="font-normal">Status</th><th className="text-right font-normal">Steps</th><th className="text-right font-normal">Breathing (7 d)</th><th className="text-right font-normal">Last active</th></tr></thead>
+              <thead><tr className="text-left text-muted"><th className="py-2 font-normal">Name</th><th className="font-normal">Status</th><th className="text-right font-normal">Steps</th><th className="text-right font-normal">Breathing (7 d)</th><th className="text-right font-normal">Last active</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.user_id} className="border-t border-line">
@@ -41,5 +41,5 @@ export default function Overview({ cohort, week, steps, rows }: { cohort: Cohort
   )
 }
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div className="rounded-2xl bg-graphite p-4"><p className="text-xs text-concrete">{label}</p><p className="text-2xl font-bold">{value}</p></div>
+  <div className="rounded-2xl bg-card p-4"><p className="text-xs text-muted">{label}</p><p className="text-2xl font-bold">{value}</p></div>
 )
