@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { supabase } from './supabase'
+import { demo, supabase } from './supabase'
+import { exitDemo } from './demo'
 
 export type Role = 'participant' | 'facilitator' | 'sponsor'
 export type Membership = { cohort_id: string; role: Role; cohort_name: string }
@@ -39,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.from('profiles').select('is_admin').eq('id', uid).single().then(({ data }) => setIsAdmin(Boolean(data?.is_admin)))
   }, [session, tick])
 
-  const signOut = async () => { await supabase?.auth.signOut() }
+  const signOut = async () => { if (demo) { exitDemo(); return } await supabase?.auth.signOut() }
   return <Ctx.Provider value={{ loading, session, memberships, isAdmin, signOut, reload: () => setTick((t) => t + 1) }}>{children}</Ctx.Provider>
 }
 

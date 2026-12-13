@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import Logo from '../components/Logo'
+import { startDemo } from '../lib/demo'
 
 export default function SignIn() {
   const [email, setEmail] = useState('')
@@ -49,6 +50,7 @@ export default function SignIn() {
             {state === 'sending' ? 'Sending…' : 'Email me a sign-in code'}
           </button>
           {state === 'error' && <p role="alert" className="text-sm text-alert">{error}</p>}
+          <button type="button" onClick={startDemo} className="min-h-12 rounded-lg border border-navy text-navy font-semibold">Try the demo</button>
           <p className="text-xs text-muted">No password needed. Your answers stay private and are never used in performance reviews.</p>
         </form>
       )}

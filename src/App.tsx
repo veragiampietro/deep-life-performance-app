@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { isConfigured } from './lib/supabase'
+import { demo, isConfigured } from './lib/supabase'
+import { exitDemo } from './lib/demo'
 import { useAuth } from './lib/auth'
 import SignIn from './pages/SignIn'
 import Participant from './pages/Participant'
@@ -31,9 +32,15 @@ export default function App() {
   const m = memberships[Math.min(active, memberships.length - 1)]
   return (
     <div className="mx-auto max-w-2xl px-5 pb-16">
+      {demo && (
+        <div className="-mx-5 flex items-center justify-between gap-3 bg-navy px-5 py-2 text-sm text-ivory">
+          <span>Demo with sample data. Nothing is saved.</span>
+          <button onClick={exitDemo} className="min-h-9 shrink-0 underline">Exit demo</button>
+        </div>
+      )}
       <header className="flex items-center justify-between py-5">
         <div className="flex items-center gap-3"><Logo size={44} /><span className="text-sm text-muted">{m.cohort_name}</span></div>
-        <div className="flex items-center gap-3"><AvatarFace a={prefs.avatar} size={36} /><button onClick={signOut} className="min-h-11 text-sm text-muted underline">Sign out</button></div>
+        <div className="flex items-center gap-3"><AvatarFace a={prefs.avatar} size={36} /><button onClick={signOut} className="min-h-11 text-sm text-muted underline">{demo ? 'Exit' : 'Sign out'}</button></div>
       </header>
       {memberships.length > 1 && (
         <nav className="mb-5 flex gap-2 overflow-x-auto" aria-label="Your views">
