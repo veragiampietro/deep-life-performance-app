@@ -22,7 +22,11 @@ export default function Journey({ userId, selfGuided = false, steps, done, onCha
 
   const n = steps.length
   const count = steps.filter((s) => done.has(s.id)).length
-  const nextIdx = steps.findIndex((s) => !done.has(s.id)) // the one step you can do now; -1 when all are done
+  const nextIdx = steps.findIndex((s) => !done.has(s.id))
+  // In freediving, a safety diver meets you on the way up. Your buddy joins at the first in-person step of the ascent.
+  const half = Math.ceil(n / 2)
+  const asc = steps.findIndex((s, i) => i >= half && i < n - 1 && s.template_steps.kind === 'in_person')
+  const buddyIdx = asc >= 0 ? asc : Math.max(half, n - 3) // the one step you can do now; -1 when all are done
   const today = localDate()
   const fmt = (d: string) => parseDate(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 
@@ -45,19 +49,19 @@ export default function Journey({ userId, selfGuided = false, steps, done, onCha
           <div aria-hidden className="absolute inset-x-0 top-0 h-14 opacity-60" style={{ background: 'repeating-linear-gradient(100deg, transparent 0 18px, rgba(255,255,255,.35) 18px 20px)' }} />
           <p className="absolute left-1/2 top-3 -translate-x-1/2 text-xs font-semibold uppercase tracking-widest text-ink">Surface</p>
           {/* the line: down on the left, up on the right */}
-          <div aria-hidden className="absolute w-0.5 bg-ivory/50" style={{ left: 'calc(50% - 15px)', top: 36, height: y(100) - 6 }} />
-          <div aria-hidden className="absolute w-0.5 bg-ivory/50" style={{ left: 'calc(50% + 13px)', top: 36, height: y(100) - 6 }} />
-          <div aria-hidden className="absolute h-2 rounded bg-ivory/80" style={{ left: 'calc(50% - 40px)', width: 80, top: y(100) + 30 }} />
-          <p className="absolute left-1/2 -translate-x-1/2 text-xs font-semibold uppercase tracking-widest text-ivory" style={{ top: y(100) + 44 }}>Touchdown · 100 m</p>
+          <div aria-hidden className="absolute w-0.5 bg-[#FAF8F5]/50" style={{ left: 'calc(50% - 15px)', top: 36, height: y(100) - 6 }} />
+          <div aria-hidden className="absolute w-0.5 bg-[#FAF8F5]/50" style={{ left: 'calc(50% + 13px)', top: 36, height: y(100) - 6 }} />
+          <div aria-hidden className="absolute h-2 rounded bg-[#FAF8F5]/80" style={{ left: 'calc(50% - 40px)', width: 80, top: y(100) + 30 }} />
+          <p className="absolute left-1/2 -translate-x-1/2 text-xs font-semibold uppercase tracking-widest text-[#FAF8F5]" style={{ top: y(100) + 44 }}>Touchdown · 100 m</p>
           {steps.map((s, i) => {
             const st = diveStage(i, n), t = s.template_steps, isDone = done.has(s.id), isNext = i === nextIdx, light = st.depth < 22
-            const txt = light ? 'text-ink' : 'text-ivory'
+            const txt = light ? 'text-ink' : 'text-[#FAF8F5]'
             return (
               <button key={s.id} onClick={() => tap(i)} aria-label={`${t.title}, ${st.depth} metres, ${isDone ? 'done' : isNext ? 'open now' : 'locked'}`}
                 className={`absolute flex items-center gap-2 ${st.up ? 'flex-row' : 'flex-row-reverse text-right'}`}
                 style={{ top: y(st.depth) - 18, ...(st.up ? { left: 'calc(50% - 4px)' } : { right: 'calc(50% - 2px)' }), width: 'calc(50% - 4px)' }}>
-                <span className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${isDone ? 'bg-ivory text-navy' : isNext ? 'bg-ivory text-navy ring-4 ring-ivory/40' : 'border border-ivory/60 bg-navy/30 text-ivory/80'}`}>
-                  {isNext && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-ivory/50" />}
+                <span className={`relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${isDone ? 'bg-[#FAF8F5] text-navy' : isNext ? 'bg-[#FAF8F5] text-navy ring-4 ring-[#FAF8F5]/40' : 'border border-[#FAF8F5]/60 bg-navy/30 text-[#FAF8F5]/80'}`}>
+                  {isNext && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-[#FAF8F5]/50" />}
                   <span className="relative">{isDone ? '✓' : isNext ? i + 1 : '🔒'}</span>
                 </span>
                 <span className={`min-w-0 leading-tight ${txt} ${!isDone && !isNext ? 'opacity-70' : ''}`}>
@@ -67,7 +71,17 @@ export default function Journey({ userId, selfGuided = false, steps, done, onCha
               </button>
             )
           })}
-          <p className="absolute inset-x-0 bottom-3 text-center text-xs text-ivory/80">↓ going down on the left · coming up on the right ↑</p>
+          {n > 2 && (() => {
+            const st = diveStage(buddyIdx, n), met = done.has(steps[buddyIdx].id)
+            return (
+              <div aria-label="Your safety buddy meets you here" className="absolute flex items-center gap-1 text-[11px] font-semibold text-[#FAF8F5]"
+                style={{ top: y(st.depth) + (met ? -64 : 30), left: 'calc(50% + 2px)', transition: 'top 1s ease' }}>
+                <svg width="22" height="34" viewBox="-12 -6 24 50" aria-hidden><g fill="#FAF8F5"><circle cx="0" cy="0" r="5" /><path d="M-3 5 L3 5 L5 30 L1 30 L0 18 L-1 30 L-5 30 Z" /><path d="M-5 30 L-12 42 L-6 42 L-1 31 Z M5 30 L12 42 L6 42 L1 31 Z" /></g></svg>
+                <span className="rounded-full bg-navy/60 px-2 py-0.5">{met ? 'Buddy with you' : 'Safety buddy'}</span>
+              </div>
+            )
+          })()}
+          <p className="absolute inset-x-0 bottom-3 text-center text-xs text-[#FAF8F5]/80">↓ going down on the left · coming up on the right ↑</p>
         </div>
         <Muted>30 days after the end: a follow-up, to see what stayed with you.</Muted>
       </Card>
@@ -78,12 +92,13 @@ export default function Journey({ userId, selfGuided = false, steps, done, onCha
         const s = steps[wise.i], st = diveStage(wise.i, n), last = wise.i === n - 1, nxt = steps[wise.i + 1]
         return (
           <Dialog open onClose={() => setWise(null)}>
-            <div className="-m-5 mb-4 rounded-t-2xl px-5 pb-5 pt-6 text-ivory" style={{ background: 'linear-gradient(180deg, var(--color-accent), var(--color-navy))' }}>
+            <div className="-m-5 mb-4 rounded-t-2xl px-5 pb-5 pt-6 text-[#FAF8F5]" style={{ background: 'linear-gradient(180deg, var(--color-accent), var(--color-navy))' }}>
               <p className="text-xs uppercase tracking-widest opacity-80">{last ? 'Surface' : st.touchdown ? 'Touchdown · 100 m' : `${st.up ? 'Coming up' : 'Going down'} · ${st.depth} m`}</p>
               <h2 className="mt-1 text-2xl">{wise.reached ? (last ? 'You resurfaced. You are OK.' : `You reached ${st.depth} m`) : s.template_steps.title}</h2>
             </div>
             <p className="font-serif text-2xl leading-snug">{st.wisdom.lesson}</p>
             <WisdomExample w={st.wisdom} depth={st.depth} />
+            {wise.i === buddyIdx && <p className="mt-4 rounded-xl bg-page p-4 text-sm">Here your safety buddy swims down to meet you. From this depth to the surface you are not alone: you look out for each other, the way freedivers always do on the way up.</p>}
             {wise.reached && nxt && <p className="mt-4 text-sm">Next depth unlocked: <b>{nxt.template_steps.title}</b>.</p>}
             <div className="mt-5 flex justify-end gap-2">
               {!wise.reached && <Button variant="quiet" onClick={() => { setWise(null); setOpen(s) }}>See my reflection</Button>}
@@ -132,7 +147,7 @@ function ReflectDialog({ selfGuided, step, userId, existing, isDone, onClose, on
         <div className="grid grid-cols-5 gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} type="button" aria-pressed={rate === n} aria-label={`${n} of 5`} onClick={() => setRate(n)}
-              className={`min-h-11 rounded-lg ${rate === n ? 'bg-navy text-ivory' : 'border border-line'}`}>{n}</button>
+              className={`min-h-11 rounded-lg ${rate === n ? 'bg-navy text-[#FAF8F5]' : 'border border-line'}`}>{n}</button>
           ))}
         </div>
         <div className="mt-1 flex justify-between text-xs text-muted"><span>Not at all</span><span>Completely</span></div>

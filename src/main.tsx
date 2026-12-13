@@ -5,6 +5,7 @@ import '@fontsource-variable/manrope'
 import '@fontsource-variable/cormorant-garamond'
 import './index.css'
 import App from './App.tsx'
+import Water from './components/Water'
 import { AuthProvider } from './lib/auth.tsx'
 import { PrefsProvider } from './lib/usePrefs.tsx'
 
@@ -13,6 +14,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <AuthProvider>
         <PrefsProvider>
+          <Water />
           <App />
         </PrefsProvider>
       </AuthProvider>

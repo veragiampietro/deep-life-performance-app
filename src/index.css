@@ -38,3 +38,39 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 600; letter-spacing: 0
 }
 
 html[data-dark] .logo { filter: invert(1) brightness(1.8); }
+
+/* Moving water behind every screen. --depth (0 surface .. 1 touchdown) is set from the scroll position. */
+.water {
+  --depth: 0;
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--color-mist) calc(55% - var(--depth) * 55%), transparent) 0%, transparent 45%),
+    color-mix(in srgb, var(--color-page), var(--color-accent) calc(4% + var(--depth) * 20%));
+  transition: background-color .3s linear;
+}
+.water::before, .water::after {
+  content: ""; position: absolute; inset: -30%;
+  background:
+    radial-gradient(ellipse 18% 9% at 20% 30%, rgb(255 255 255 / .55), transparent 70%),
+    radial-gradient(ellipse 14% 7% at 70% 20%, rgb(255 255 255 / .45), transparent 70%),
+    radial-gradient(ellipse 22% 8% at 55% 65%, rgb(255 255 255 / .4), transparent 70%),
+    radial-gradient(ellipse 12% 6% at 15% 80%, rgb(255 255 255 / .4), transparent 70%),
+    radial-gradient(ellipse 16% 7% at 85% 75%, rgb(255 255 255 / .45), transparent 70%);
+  opacity: calc(.8 - var(--depth) * .65);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.water::after {
+  background:
+    repeating-linear-gradient(105deg, transparent 0 60px, rgb(255 255 255 / .16) 60px 64px, transparent 64px 130px),
+    radial-gradient(ellipse 20% 8% at 40% 45%, rgb(255 255 255 / .35), transparent 70%),
+    radial-gradient(ellipse 15% 6% at 80% 50%, rgb(255 255 255 / .3), transparent 70%);
+  opacity: calc(.7 - var(--depth) * .6);
+  animation-duration: 26s; animation-direction: alternate-reverse;
+}
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(4%, 3%, 0) rotate(2deg) scale(1.05); }
+  100% { transform: translate3d(-3%, 5%, 0) rotate(-1.5deg) scale(1.02); }
+}
+html[data-dark] .water::before, html[data-dark] .water::after { opacity: calc(.18 - var(--depth) * .15); }
+@media (prefers-reduced-motion: reduce) { .water::before, .water::after { animation: none; } }
